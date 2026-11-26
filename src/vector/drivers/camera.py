@@ -69,11 +69,11 @@ class Camera:
             self.token = profiles[0].token
         except TimeoutError as e:
             if self.camera is not None:
-                logger.info(format("There was a timeout error when connecting to camera %s.", self.address))
+                logger.info("There was a timeout error when connecting to camera %s.", self.address)
             raise TimeoutError("Connection timed out") from e
         except Exception:
             if self.camera is not None:
-                logger.info(format("There was an unknown error when connecting to camera %s.", self.address))
+                logger.info("There was an unknown error when connecting to camera %s.", self.address)
             raise
 
     async def move_relative(self, x: float, y: float) -> None:
