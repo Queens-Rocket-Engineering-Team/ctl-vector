@@ -17,6 +17,5 @@
     "tests"
   ],
   "python.testing.unittestEnabled": false,
-  "python.testing.pytestEnabled": true,
-  "cmake.sourceDirectory": "/home/spent/ctl-vector/ctl-qlcp-lib"
+  "python.testing.pytestEnabled": true
 }
