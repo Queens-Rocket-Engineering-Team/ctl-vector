@@ -87,7 +87,7 @@ class CameraRuntime:
         for cam in cameras:
             camera_object = await self.register_camera(cam.address, cam.port)
             if camera_object is None:
-                return
+                continue
             await self._configure_media_server_for_camera(
                 http_client,
                 camera_object,
