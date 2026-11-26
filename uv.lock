@@ -1744,7 +1744,6 @@ dependencies = [
     { name = "aiohttp" },
     { name = "colorama" },
     { name = "fastapi" },
-    { name = "httpx2" },
     { name = "numpy" },
     { name = "onvif-python" },
     { name = "opuslib" },
@@ -1759,6 +1758,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "hatch-vcs" },
+    { name = "httpx2" },
     { name = "mypy" },
     { name = "pydantic" },
     { name = "pytest" },
@@ -1772,7 +1772,6 @@ requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.3" },
     { name = "colorama" },
     { name = "fastapi", specifier = ">=0.141.1" },
-    { name = "httpx2", specifier = ">=2.16.2" },
     { name = "numpy" },
     { name = "onvif-python", specifier = ">=0.4.4" },
     { name = "opuslib", specifier = ">=3.0.1" },
@@ -1787,6 +1786,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "hatch-vcs" },
+    { name = "httpx2", specifier = ">=2.16.2" },
     { name = "mypy" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest", specifier = ">=9.0.3" },

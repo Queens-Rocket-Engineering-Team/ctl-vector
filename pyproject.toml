@@ -21,7 +21,6 @@ dependencies = [
     "tsdownsample>=0.1.5.1",
     "orjson>=3.11.9",
     "onvif-python>=0.4.4",
-    "httpx2>=2.16.2",
 ]
 
 [dependency-groups]
@@ -32,6 +31,7 @@ dev = [
     "mypy",
     "pytest>=9.0.3",
     "pydantic>=2.11.7",
+    "httpx2>=2.16.2",
 ]
 
 [tool.uv]
