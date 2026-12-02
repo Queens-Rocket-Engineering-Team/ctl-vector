@@ -155,7 +155,7 @@ async def update_autodiscovery_settings(
 @router.post("/v1/discover", summary="Send a SSP discover request for new ESP Devices")
 async def discover_devices(rt: Annotated[RuntimeServices, Depends(get_runtime)]) -> CommandResponse:
     logger.info("User sent device discover command")
-    rt.discovery_service.discover()
+    await rt.discovery_service.discover()
     return CommandResponse(
         status="sent",
         message="Discovery broadcast sent. Devices will auto-connect.",

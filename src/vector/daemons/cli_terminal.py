@@ -106,7 +106,7 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
         await asyncio.sleep(0.1)
     elif cmd == "DISCOVER":
         logger.info("Sending discovery broadcast...")
-        runtime.discovery_service.discover()
+        await runtime.discovery_service.discover()
         logger.info("Discovery sent. Devices will auto-connect.")
     elif cmd in ("AUTODISCOVERY", "AUTOD"):
         if not args:

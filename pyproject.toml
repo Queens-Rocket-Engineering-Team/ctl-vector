@@ -15,12 +15,12 @@ dependencies = [
     "aioconsole>=0.8.1",
     "aiohttp>=3.14.3",
     "pyyaml>=6.0.3",
-    "onvif-zeep-async>=4.0.4",
     "python-kasa>=0.10.2",
     "opuslib>=3.0.1",
     "pymumble",
     "tsdownsample>=0.1.5.1",
     "orjson>=3.11.9",
+    "onvif-python>=0.4.4",
 ]
 
 [dependency-groups]
@@ -31,6 +31,7 @@ dev = [
     "mypy",
     "pytest>=9.0.3",
     "pydantic>=2.11.7",
+    "httpx2>=2.16.2",
 ]
 
 [tool.uv]
