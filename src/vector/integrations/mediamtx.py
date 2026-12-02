@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 import aiohttp
@@ -92,3 +93,42 @@ class MediaMTXClient:
             logger.error(f"Failed reading MediaMTX path config for {path_name}: {e}")
 
         return None
+
+    async def get_active_streams(self, http_client: aiohttp.ClientSession) -> list[str]:
+        """Request streams from Mediamtx server, filter for active streams and return an array of the active ip addresses."""
+        addresses: list[str] = [""]
+        try:
+            # See API reference at https://mediamtx.org/docs/references/control-api
+            path_response = await http_client.get(
+                f"{self._base_url()}/v3/paths/list",
+                timeout=aiohttp.ClientTimeout(3),
+            )
+
+            if path_response.status == 400:
+                logger.error("Invalid request when getting active streams.")
+                return addresses
+            if path_response.status == 500:
+                logger.error("Server error when getting active streams.")
+                return addresses
+            if path_response.status != 200:
+                return addresses
+
+            path_data = await path_response.json()
+            items = path_data.get("items")
+
+            addresses = [
+                item["name"]
+                for item in items
+                if item.get("online")
+            ]
+
+        except TimeoutError:
+            logger.exception("MediaMTX active stream request timed out.")
+        except Exception:
+            logger.exception("Failed to get active streams from MediaMTX.")
+
+        logger.debug("Found %d active streams on media server.", len(addresses))
+        for address in addresses:
+            logger.debug("Active cam at %s" , address)
+
+        return addresses

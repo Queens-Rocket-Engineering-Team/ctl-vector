@@ -74,12 +74,16 @@ class CameraRuntime:
             cam_finder.discover,
             search="NetworkVideoTransmitter",
         )
+
+        connected_streams = await self._mediamtx.get_active_streams(self._get_http_session())
+
         cameras: list[Camera] = [
             Camera(address=res["host"],port=res["port"])
             for res in onvif_results
+            if res["host"] not in connected_streams
         ]
 
-        logger.info("Found %d cameras on network", len(cameras))
+        logger.info("ONVIF found %d unconfigured cameras on network.", len(cameras))
 
         http_client = self._get_http_session()
         cam_username, cam_password = self._camera_credentials()
