@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock
 
 from pathlib import Path
 
@@ -7,7 +7,7 @@ from vector.runtime.recording_paths import RecordingPaths
 
 
 def make_mock_camera_runtime(tmp_path: Path) -> CameraRuntime:
-    mediamtx = MagicMock()
+    mediamtx = AsyncMock()
     camera_runtime = CameraRuntime(
         mediamtx,
         camera_account={"username": "user", "password": "pass"},
