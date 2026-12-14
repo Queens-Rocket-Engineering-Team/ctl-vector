@@ -655,7 +655,7 @@ def test_runtime_command_visibility_policy_for_status_request_and_estop() -> Non
 def test_status_packet_with_no_controls_does_not_error(caplog: Any) -> None:
     import logging
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)
@@ -682,7 +682,7 @@ def test_status_packet_with_no_controls_does_not_error(caplog: Any) -> None:
 def test_remove_device_cleanup_before_mark_disconnected() -> None:
     close_called_at: list[str] = []
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)
@@ -710,7 +710,7 @@ def test_remove_device_cleanup_before_mark_disconnected() -> None:
 def test_close_all_cleanup_before_mark_disconnected() -> None:
     close_called_at: list[str] = []
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)

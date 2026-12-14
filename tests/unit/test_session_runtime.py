@@ -413,7 +413,7 @@ def test_finalize_on_shutdown_is_a_no_op_when_idle(tmp_path: Path) -> None:
 def test_finalize_on_shutdown_waits_for_a_start_still_in_flight(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras = _make_runtime(
+        runtime, _state, _publisher, _stream, _cameras = _make_runtime(
             tmp_path,
             cameras=["10.0.0.5"],
             camera_start_delay_s=0.3,
