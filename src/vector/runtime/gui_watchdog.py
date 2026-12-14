@@ -20,7 +20,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from vector.runtime.metrics import Metrics
 
@@ -50,20 +50,20 @@ class _EstopTarget(Protocol):
     def connection_key(self) -> str: ...
 
 
-class _EstopSender(Protocol):
-    def get_registered_devices(self) -> Mapping[str, _EstopTarget]: ...
+class _EstopSender[Session: _EstopTarget](Protocol):
+    def get_registered_devices(self) -> Mapping[str, Session]: ...
 
-    async def emergency_stop(self, session: Any) -> bool: ...
+    async def emergency_stop(self, session: Session) -> bool: ...
 
 
-class GUIWatchdog:
+class GUIWatchdog[Session: _EstopTarget]:
     """Sends ESTOP to all registered control nodes after a sustained GUI outage."""
 
     def __init__(
         self,
         *,
         state_stream: _ClientCounter,
-        esp_runtime: _EstopSender,
+        esp_runtime: _EstopSender[Session],
         metrics: Metrics | None = None,
         timeout_s: float = GUI_WATCHDOG_TIMEOUT_S,
         poll_interval_s: float = GUI_WATCHDOG_POLL_INTERVAL_S,
