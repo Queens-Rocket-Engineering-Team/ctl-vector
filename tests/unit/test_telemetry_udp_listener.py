@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import socket
+from collections.abc import Callable
 
 from vector.runtime.telemetry_ingest import (
     TelemetryBatch,
@@ -49,7 +50,7 @@ def _make_batch() -> TelemetryBatch:
     )
 
 
-async def _drive(listener: TelemetryRuntime, port: int, stop) -> None:
+async def _drive(listener: TelemetryRuntime, port: int, stop: Callable[[], bool]) -> None:
     """Run the listener while a sender pushes datagrams until ``stop()`` is true (or timeout)."""
     task = asyncio.create_task(listener.run_udp_listener(port=port))
     sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

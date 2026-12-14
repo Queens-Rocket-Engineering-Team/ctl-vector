@@ -26,7 +26,7 @@ import math
 import socket
 import struct
 import time
-from typing import Any
+from typing import Any, ClassVar
 
 import orjson
 
@@ -225,7 +225,7 @@ class MockSensorDevice:
         server_port: int = 50000,
         server_udp_port: int = 50001,
         config: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         self.server_ip = server_ip
         self.server_port = server_port
         self.server_udp_port = server_udp_port
@@ -839,7 +839,7 @@ class MockSensorDevice:
 class _ColoredFormatter(logging.Formatter):
     """Logging formatter that adds ANSI colour codes by log level."""
 
-    _COLORS = {
+    _COLORS: ClassVar[dict[int, str]] = {
         logging.DEBUG: "\033[96m",
         logging.INFO: "\033[94m",
         logging.WARNING: "\033[93m",

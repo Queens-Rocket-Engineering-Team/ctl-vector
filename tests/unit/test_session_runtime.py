@@ -18,6 +18,7 @@ from vector.state.system_state import SystemState
 
 if TYPE_CHECKING:
     from vector.runtime.esp_connection_runtime import ESPDeviceSession
+    from vector.runtime.session_runtime import _ActiveSession
 
 
 def _register_device(state: SystemState, device_name: str = "MockDevice", address: str = "10.0.0.1") -> None:
@@ -81,7 +82,7 @@ class _FakeCameraRuntime:
         return {camera.address: None for camera in self._cameras}
 
     @staticmethod
-    async def settle_video(video_dir: Path, **_kwargs: Any) -> bool:  # noqa: ARG004
+    async def settle_video(video_dir: Path, **_kwargs: object) -> bool:  # noqa: ARG004
         return True
 
 
@@ -303,7 +304,7 @@ def test_a_failure_after_the_prologue_does_not_wedge_the_state_machine(tmp_path:
         calls = {"n": 0}
         original = SessionRuntime._write_metadata
 
-        def flaky(self: SessionRuntime, session: Any, *, status: str) -> None:
+        def flaky(self: SessionRuntime, session: _ActiveSession, *, status: str) -> None:
             calls["n"] += 1
             if calls["n"] == 2:  # the rewrite after components start
                 raise OSError("disk full")
@@ -332,7 +333,7 @@ def test_cancelling_start_midway_does_not_wedge_the_state_machine(tmp_path: Path
     async def run() -> None:
         runtime, *_ = _make_runtime(tmp_path, cameras=["10.0.0.5"], cameras_hang_on_stop=False)
 
-        async def slow_components(_self: SessionRuntime, _session: Any) -> None:
+        async def slow_components(_self: SessionRuntime, _session: _ActiveSession) -> None:
             await asyncio.sleep(3600)
 
         original = SessionRuntime._start_components
@@ -360,7 +361,7 @@ def test_a_failure_while_stopping_still_returns_the_runtime_to_idle(tmp_path: Pa
 
         original = SessionRuntime._finish
 
-        async def explode(_self: SessionRuntime, _session: Any, *, end_reason: str) -> dict[str, Any]:  # noqa: ARG001
+        async def explode(_self: SessionRuntime, _session: _ActiveSession, *, end_reason: str) -> dict[str, Any]:  # noqa: ARG001
             raise OSError("disk full")
 
         SessionRuntime._finish = explode  # type: ignore[method-assign, assignment]

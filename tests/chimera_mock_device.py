@@ -82,7 +82,7 @@ class FlightSim:
     DROGUE_WIND = 15.0       # m/s crosswind drift under drogue
     MAIN_WIND = 4.0          # m/s under main
 
-    def __init__(self, pad_lat: float = PAD_LAT, pad_lon: float = PAD_LON):
+    def __init__(self, pad_lat: float = PAD_LAT, pad_lon: float = PAD_LON) -> None:
         self.pad_lat, self.pad_lon = pad_lat, pad_lon
         self.reset()
 
@@ -151,7 +151,7 @@ class FlightSim:
 class ChimeraMockDevice(MockSensorDevice):
     """MockSensorDevice whose sensor values come from a looping FlightSim."""
 
-    def __init__(self, device_name: str = "ChimeraMock", server_ip: str | None = None, **kwargs: Any):
+    def __init__(self, device_name: str = "ChimeraMock", server_ip: str | None = None, **kwargs: Any) -> None:
         config = {**CHIMERA_CONFIG, "device_name": device_name}
         super().__init__(server_ip=server_ip, config=config, **kwargs)
         self._sim = FlightSim()

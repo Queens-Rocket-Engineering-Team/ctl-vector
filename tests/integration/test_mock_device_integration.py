@@ -20,11 +20,11 @@ from tests.mock_device import MockSensorDevice
 from vector.qlcp.enums import ControlState, PacketType
 from vector.runtime.command_tracker import CommandLifecycle, CommandTracker
 from vector.runtime.esp_connection_runtime import ESPConnectionRuntime, ESPDeviceSession
-from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryRuntime
+from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryReading, TelemetryRuntime
 from vector.state.system_state import SystemState
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
+    from collections.abc import AsyncGenerator, Callable
 
 
 # --------------------------------------------------------------------------- #
@@ -109,7 +109,7 @@ async def _runtime_harness() -> AsyncGenerator[
                 await task
 
 
-async def _wait_for(condition: Any, *, timeout_s: float = 2.0, tick: float = 0.02) -> bool:
+async def _wait_for(condition: Callable[[], bool], *, timeout_s: float = 2.0, tick: float = 0.02) -> bool:
     """Poll ``condition()`` every tick seconds; return True when it becomes truthy or False on timeout."""
     deadline = asyncio.get_event_loop().time() + timeout_s
     while asyncio.get_event_loop().time() < deadline:
@@ -423,7 +423,7 @@ def test_custom_config_sensor_ids_match_readings() -> None:
 def test_tare_set_mid_stream_offsets_readings_without_losing_the_raw_value() -> None:
     """Setting a tare while streaming steps `value` down by the offset; `value + tare` stays continuous."""
 
-    def _reading_for(batch: TelemetryBatch, sensor_name: str) -> Any:
+    def _reading_for(batch: TelemetryBatch, sensor_name: str) -> TelemetryReading:
         return next(reading for reading in batch.readings if reading.sensor_name == sensor_name)
 
     async def run() -> None:
@@ -485,6 +485,6 @@ def test_tare_set_mid_stream_offsets_readings_without_losing_the_raw_value() -> 
 # --------------------------------------------------------------------------- #
 
 
-def from_name(name: str) -> Any:
+def from_name(name: str) -> PacketType:
     """Resolve a PacketType by name (avoids a direct enum import in assertions)."""
     return PacketType[name]

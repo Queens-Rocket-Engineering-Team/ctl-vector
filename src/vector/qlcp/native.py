@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import time
-from typing import Any
 
 from vector.qlcp._bindings import ffi as _ffi
 from vector.qlcp._bindings import lib as _lib
@@ -28,7 +27,7 @@ class QLCPError(Exception):
     """Raised when an error occurs in the QLCP protocol."""
 
 
-def check_qlcp_error(ret: Any, context: str) -> None:
+def check_qlcp_error(ret: int, context: str) -> None:
     """Raise QLCPError when a cffi protocol call returns an error code."""
     if ret == _lib.QLCP_OK:
         return
