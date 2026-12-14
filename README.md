@@ -78,7 +78,7 @@ uv run -m vector
 
 Installation builds the native QLCP library and Python extension. After changing the protocol library, rebuild with `uv sync --reinstall-package vector`; see [QLCP bindings](docs/QLCP.md#what-installation-builds).
 
-The local process starts VECTOR only. MediaMTX is a separate services configured in YAML. VS Code users can install the repository's recommended extensions and select the `.venv` interpreter.
+The local process starts VECTOR only. MediaMTX is a separate service configured in YAML. VS Code users can install the repository's recommended extensions and select the `.venv` interpreter.
 
 ### Work without hardware
 
