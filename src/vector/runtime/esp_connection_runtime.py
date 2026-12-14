@@ -282,7 +282,9 @@ class ESPConnectionRuntime:
         self._emit(self.system_state.register_device(new_session))
 
         # Start the session's monitor and heartbeat tasks.
-        self._start_session_tasks(new_session)
+        loop = asyncio.get_running_loop()
+        new_session.monitor_task = loop.create_task(self._monitor_session(new_session))
+        new_session.heartbeat_task = loop.create_task(self._heartbeat_session(new_session))
 
         logger.info("Device %s registered from %s", new_session.name, address)
 
@@ -300,11 +302,6 @@ class ESPConnectionRuntime:
             raise
 
         return new_session
-
-    def _start_session_tasks(self, session: ESPDeviceSession) -> None:
-        loop = asyncio.get_running_loop()
-        session.monitor_task = loop.create_task(self._monitor_session(session))
-        session.heartbeat_task = loop.create_task(self._heartbeat_session(session))
 
     async def _monitor_session(self, session: ESPDeviceSession) -> None:
         """TCP monitoring loop for one device connection. Reads packets and dispatches them to handlers."""
