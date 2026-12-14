@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from vector.qlcp.config_models import ControlConfig, SensorConfig
-    from vector.qlcp.decoding import ServerReceivedPacket
     from vector.runtime.command_tracker import CommandRecord, CommandTracker
     from vector.state import SystemState
 
@@ -210,7 +209,20 @@ class ESPConnectionRuntime:
         failure.
         """
         driver = ESPDriver(client_socket, address)
-        packet = await self._read_handshake_packet(driver, address)
+
+        packet = None
+
+        # Apply a timeout on reading the config packet to avoid a broken device stalling forever
+        try:
+            async with asyncio.timeout(CONFIG_HANDSHAKE_TIMEOUT_S):
+                packet = await driver.read_packet()
+        except TimeoutError:
+            logger.warning("Device %s sent no CONFIG within %.0fs. Closing connection.", address, CONFIG_HANDSHAKE_TIMEOUT_S)
+        except ESPDriverConnectionClosedError:
+            logger.warning("Device %s disconnected during config.", address)
+        except Exception:
+            logger.exception("Failed to read CONFIG from %s. Closing connection.", address)
+
         if packet is None:
             client_socket.close()
             return None
@@ -239,19 +251,6 @@ class ESPConnectionRuntime:
             logger.exception("Failed to register device from %s. Closing connection.", address)
             client_socket.close()
             return None
-
-    async def _read_handshake_packet(self, driver: ESPDriver, address: str) -> ServerReceivedPacket | None:
-        """Read the first packet of the config handshake, or None on timeout, disconnect, or decode failure."""
-        try:
-            async with asyncio.timeout(CONFIG_HANDSHAKE_TIMEOUT_S):
-                return await driver.read_packet()
-        except TimeoutError:
-            logger.warning("Device %s sent no CONFIG within %.0fs. Closing connection.", address, CONFIG_HANDSHAKE_TIMEOUT_S)
-        except ESPDriverConnectionClosedError:
-            logger.warning("Device %s disconnected during config.", address)
-        except Exception:
-            logger.exception("Failed to read CONFIG from %s. Closing connection.", address)
-        return None
 
     async def register_configured_device(
         self,
@@ -394,9 +393,7 @@ class ESPConnectionRuntime:
         t2_us: int,
     ) -> CommandRecord:
         """Send a TIMESYNC_RESP packet in response to a TIMESYNC_REQ packet."""
-        timesync_resp = TimesyncResponsePacket.create(ack_packet=timesync_request,
-            t1_echo_us=timesync_request.header.timestamp_us,
-            t2_us=t2_us)
+        timesync_resp = TimesyncResponsePacket.create(ack_packet=timesync_request, t1_echo_us=timesync_request.header.timestamp_us, t2_us=t2_us)
 
         command = await self.send_tracked_command(session, timesync_resp)
         logger.debug("Sent TIMESYNC_RESP to %s", session.name)
@@ -753,11 +750,13 @@ class ESPConnectionRuntime:
         if control_name is None:
             return
 
-        self._emit(self.system_state.record_accepted_control_state(
-            session,
-            command.control_id,
-            command.requested_state,
-        ))
+        self._emit(
+            self.system_state.record_accepted_control_state(
+                session,
+                command.control_id,
+                command.requested_state,
+            )
+        )
 
     def _publish_failed_command_events(self, commands: list[CommandRecord]) -> None:
         """Publish state events for commands that have failed due to connection closure or timeout."""
