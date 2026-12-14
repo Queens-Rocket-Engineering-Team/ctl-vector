@@ -74,7 +74,7 @@ class Metrics:
 
         self._telemetry_aggregate: defaultdict[str, float] = defaultdict(float)
         self._telemetry_by_device: defaultdict[str, defaultdict[str, float]] = defaultdict(
-            lambda: defaultdict(float)
+            lambda: defaultdict(float),
         )
         self._telemetry_data_packet_times: deque[float] = deque()
         self._telemetry_data_packet_times_by_device: defaultdict[str, deque[float]] = defaultdict(deque)

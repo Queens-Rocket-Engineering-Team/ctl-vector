@@ -241,7 +241,7 @@ class ControlPacket:
     control_state: ControlState | int | float
 
     @classmethod
-    def create(cls, control_id: int, control_type: ControlType, control_state: ControlState | int | float) -> ControlPacket:
+    def create(cls, control_id: int, control_type: ControlType, control_state: ControlState | float) -> ControlPacket:
         return cls(
             header=PacketHeader(
                 sequence=next_sequence(),
@@ -504,7 +504,7 @@ class ConfigPacket:
 def _assign_control_state(
     control_data,  # cffi qlcp_control_data* or qlcp_status_data*
     control_type: ControlType,
-    state: ControlState | int | float,
+    state: ControlState | float,
 ) -> None:
     match control_type:
         case ControlType.BOOL:

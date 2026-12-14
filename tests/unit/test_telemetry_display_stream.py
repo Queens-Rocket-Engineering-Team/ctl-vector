@@ -67,7 +67,7 @@ class FakeWebSocket:
 
 
 def _as_ws(ws: FakeWebSocket) -> WebSocket:
-    return cast(WebSocket, ws)
+    return cast("WebSocket", ws)
 
 
 def _make_reading(
@@ -273,7 +273,7 @@ def test_full_queue_increments_dropped_batches() -> None:
         stream.publish_batch(_make_batch(timestamp_s=interval * 1.5))  # emits bucket 0
         stream.publish_batch(_make_batch(timestamp_s=interval * 2.5))  # emits bucket 1, queue full
 
-        d = cast(dict[str, Any], metrics.to_dict())
+        d = cast("dict[str, Any]", metrics.to_dict())
         dropped = d["telemetry"]["streams"]["dropped_batches_total"]
         assert dropped["telemetry_display"] == 1
 

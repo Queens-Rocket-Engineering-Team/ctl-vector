@@ -320,13 +320,13 @@ def test_command_lifecycle_events_increment_state_version() -> None:
     assert sent_event is not None
     assert sent_event["type"] == "command.sent"
     assert sent_event["state_version"] == 2
-    sent_payload = cast(dict[str, object], sent_event["command"])
+    sent_payload = cast("dict[str, object]", sent_event["command"])
     assert sent_payload["ack_expected"] is True
     assert sent_payload["control_name"] == "VALVE1"
     assert acked_event is not None
     assert acked_event["type"] == "command.acked"
     assert acked_event["state_version"] == 3
-    acked_payload = cast(dict[str, object], acked_event["command"])
+    acked_payload = cast("dict[str, object]", acked_event["command"])
     assert acked_payload["ack_expected"] is True
     assert acked_payload["control_name"] == "VALVE1"
     assert state.state_version == 3
@@ -364,13 +364,13 @@ def test_command_nack_and_timeout_events_include_command_state() -> None:
 
     assert nacked_event is not None
     assert nacked_event["type"] == "command.nacked"
-    nacked_payload = cast(dict[str, object], nacked_event["command"])
+    nacked_payload = cast("dict[str, object]", nacked_event["command"])
     assert nacked_payload["state"] == "nacked"
     assert nacked_payload["control_name"] == "VALVE1"
     assert nacked_payload["nack_error_code"] == "INVALID_ID"
     assert timed_out_event is not None
     assert timed_out_event["type"] == "command.timed_out"
-    timed_out_payload = cast(dict[str, object], timed_out_event["command"])
+    timed_out_payload = cast("dict[str, object]", timed_out_event["command"])
     assert timed_out_payload["state"] == "timed_out"
     assert timed_out_payload["control_name"] == "VALVE1"
 
@@ -406,7 +406,7 @@ def test_estop_commands_are_operator_visible_without_pending_ack() -> None:
     assert estop.ack_expected is False
     assert sent_event is not None
     assert sent_event["type"] == "command.sent"
-    payload = cast(dict[str, object], sent_event["command"])
+    payload = cast("dict[str, object]", sent_event["command"])
     assert payload["packet_type"] == "ESTOP"
     assert payload["ack_expected"] is False
     assert snapshot["commands"]["pending"] == []

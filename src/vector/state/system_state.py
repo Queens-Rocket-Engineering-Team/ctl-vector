@@ -133,7 +133,7 @@ class SystemState:
         self,
         device: ESPDeviceSession,
         control_id: int,
-        state: ControlState | int | float | None,
+        state: ControlState | float | None,
         *,
         status: ControlConfirmStatus = ControlConfirmStatus.CONFIRMED,
         now: float | None = None,
@@ -177,7 +177,7 @@ class SystemState:
         self,
         device: ESPDeviceSession,
         control_id: int,
-        state: ControlState | int | float | str,
+        state: ControlState | float | str,
         *,
         now: float | None = None,
     ) -> StateEvent | None:
@@ -496,7 +496,7 @@ class SystemState:
         }
 
     @staticmethod
-    def _control_state_name(state: ControlState | int | float | str) -> str:
+    def _control_state_name(state: ControlState | float | str) -> str:
         match state:
             case ControlState() as control_state:
                 return control_state.name

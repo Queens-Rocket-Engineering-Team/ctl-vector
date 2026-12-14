@@ -31,7 +31,7 @@ class FakeWebSocket:
 
 
 def _as_websocket(websocket: FakeWebSocket) -> WebSocket:
-    return cast(WebSocket, websocket)
+    return cast("WebSocket", websocket)
 
 
 def _reset_logging() -> None:

@@ -4,7 +4,6 @@
 
 import math
 
-from vector.qlcp.config_parser import parse_config
 from tests.chimera_mock_device import (
     APOGEE_M,
     CHIMERA_CONFIG,
@@ -13,6 +12,7 @@ from tests.chimera_mock_device import (
     ChimeraMockDevice,
     FlightSim,
 )
+from vector.qlcp.config_parser import parse_config
 
 
 def run_one_flight(sim: FlightSim, dt: float = 0.05, max_s: float = 600.0) -> tuple[list[str], float]:

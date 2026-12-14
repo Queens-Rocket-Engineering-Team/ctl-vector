@@ -1,7 +1,6 @@
 from __future__ import annotations
 import asyncio
 import socket
-import time
 from typing import Any, cast
 
 import pytest
@@ -118,7 +117,7 @@ def test_heartbeat_loop_exits_when_send_heartbeat_fails() -> None:
 
         runtime = RuntimeStub()
         try:
-            await ESPConnectionRuntime._heartbeat_session(cast(ESPConnectionRuntime, runtime), session)
+            await ESPConnectionRuntime._heartbeat_session(cast("ESPConnectionRuntime", runtime), session)
 
             assert runtime.expire_calls == 1
             assert runtime.send_calls == 1

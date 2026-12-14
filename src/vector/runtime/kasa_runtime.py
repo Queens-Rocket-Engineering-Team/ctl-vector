@@ -67,7 +67,7 @@ class KasaRuntime:
     async def _register_discovered_device(self, dev: Device) -> None:
         """Register a discovered Kasa device, updating its info first."""
         await dev.update()
-        logger.info("Discovered Kasa device: %s (%s)", dev.alias if dev.alias is not None else '<No Alias>', dev.host)
+        logger.info("Discovered Kasa device: %s (%s)", dev.alias if dev.alias is not None else "<No Alias>", dev.host)
         self._registry[dev.host] = dev
         self._emit(self._system_state.register_kasa_device(dev.host, dev.alias or "", dev.model, dev.is_on))
 
