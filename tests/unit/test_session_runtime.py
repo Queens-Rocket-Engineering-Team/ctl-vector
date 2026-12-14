@@ -310,7 +310,7 @@ def test_a_failure_after_the_prologue_does_not_wedge_the_state_machine(tmp_path:
                 raise OSError("disk full")
             original(self, session, status=status)
 
-        SessionRuntime._write_metadata = flaky  # type: ignore[method-assign, assignment]
+        SessionRuntime._write_metadata = flaky  # type: ignore[method-assign]
         try:
             with pytest.raises(OSError, match="disk full"):
                 await runtime.start("doomed")
