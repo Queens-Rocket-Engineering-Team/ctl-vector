@@ -56,7 +56,7 @@ def _watchdog(
     clock: Clock,
     *,
     metrics: Metrics | None = None,
-) -> GUIWatchdog:
+) -> GUIWatchdog[FakeSession]:
     return GUIWatchdog(state_stream=stream, esp_runtime=esp, metrics=metrics, time_fn=clock)
 
 

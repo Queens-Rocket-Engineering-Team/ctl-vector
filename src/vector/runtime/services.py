@@ -11,7 +11,7 @@ from vector.integrations.mediamtx import MediaMTXClient
 from vector.runtime.camera_runtime import CameraRuntime
 from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.discovery import DiscoveryService
-from vector.runtime.esp_connection_runtime import ESPConnectionRuntime
+from vector.runtime.esp_connection_runtime import ESPConnectionRuntime, ESPDeviceSession
 from vector.runtime.gui_watchdog import GUIWatchdog
 from vector.runtime.kasa_runtime import KasaRuntime
 from vector.runtime.log_stream import LogStream
@@ -52,7 +52,7 @@ class RuntimeServices:
     camera_runtime: CameraRuntime
     kasa_runtime: KasaRuntime
     session_runtime: SessionRuntime
-    gui_watchdog: GUIWatchdog
+    gui_watchdog: GUIWatchdog[ESPDeviceSession]
     _tasks: dict[str, asyncio.Task[None]] = field(default_factory=dict, init=False, repr=False)
 
     def start(self, loop: asyncio.AbstractEventLoop) -> None:
