@@ -217,14 +217,14 @@ class ESPConnectionRuntime:
 
         # First packet must be CONFIG
         if not isinstance(packet, ConfigPacket):
-            logger.error(f"Expected CONFIG from {address}, got {type(packet).__name__}. Closing connection.")
+            logger.error("Expected CONFIG from %s, got %s. Closing connection.", address, type(packet).__name__)
             client_socket.close()
             return None
 
         try:
             config_dict = orjson.loads(packet.config_json)
         except Exception as e:
-            logger.error(f"Invalid CONFIG JSON from {address}: {e}. Closing connection.")
+            logger.error("Invalid CONFIG JSON from %s: %s. Closing connection.", address, e)
             client_socket.close()
             return None
 
@@ -236,7 +236,7 @@ class ESPConnectionRuntime:
                 packet,
             )
         except Exception as e:
-            logger.exception(f"Failed to register device from {address}: {e}. Closing connection.")
+            logger.exception("Failed to register device from %s: %s. Closing connection.", address, e)
             client_socket.close()
             return None
 
@@ -248,7 +248,7 @@ class ESPConnectionRuntime:
         except TimeoutError:
             logger.warning("Device %s sent no CONFIG within %.0fs. Closing connection.", address, CONFIG_HANDSHAKE_TIMEOUT_S)
         except ESPDriverConnectionClosedError:
-            logger.warning(f"Device {address} disconnected during config.")
+            logger.warning("Device %s disconnected during config.", address)
         except Exception:
             logger.exception("Failed to read CONFIG from %s. Closing connection.", address)
         return None
@@ -271,9 +271,7 @@ class ESPConnectionRuntime:
         # If a device is already registered for this address, disconnect it before registering the new session.
         old_session = self.devices.by_address(address)
         if old_session is not None:
-            logger.warning(
-                f"Device {address} attempted to connect and is already registered. Closing old connection.",
-            )
+            logger.warning("Device %s attempted to connect and is already registered. Closing old connection.", address)
             self._disconnect_registered_device(old_session, reason="duplicate_address")
 
         # If a device with the same name is already registered, disconnect it before registering the new session.

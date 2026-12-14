@@ -75,5 +75,5 @@ class DiscoveryService:
         sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_LOOP, 1)
 
         sock.setblocking(False)
-        logger.info(f"Discovery socket initialized for {self.multicast_address}:{self.multicast_port}")
+        logger.info("Discovery socket initialized for %s:%s", self.multicast_address, self.multicast_port)
         return sock

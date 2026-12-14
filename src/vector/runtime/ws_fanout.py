@@ -91,7 +91,7 @@ class BoundedWebSocketFanout:
                 message = await queue.get()
                 await websocket.send_text(orjson.dumps(message).decode())
         except Exception as e:
-            logger.debug(f"WebSocket send error on {self._stream_metric_label}: {e!r}")
+            logger.debug("WebSocket send error on %s: %r", self._stream_metric_label, e)
         finally:
             await self.disconnect_client(websocket)
 

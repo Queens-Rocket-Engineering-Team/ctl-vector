@@ -445,7 +445,7 @@ class MockSensorDevice:
                 packet = decode_packet_client(data)
 
                 if isinstance(packet, DiscoveryPacket):
-                    logger.info(f"Received discovery from {addr[0]}")
+                    logger.info("Received discovery from %s", addr[0])
                     if self.server_ip is None:
                         self.server_ip = addr[0]
                         await asyncio.sleep(0.5)
@@ -455,7 +455,7 @@ class MockSensorDevice:
                 break
             except Exception as e:
                 if "Resource temporarily unavailable" not in str(e):
-                    logger.error(f"SSDP error: {e}")
+                    logger.error("SSDP error: %s", e)
                 await asyncio.sleep(0.1)
 
     # ---------------------------------------------------------------------- #
@@ -468,7 +468,7 @@ class MockSensorDevice:
             logger.warning("Already connected to server")
             return
 
-        logger.info(f"Connecting to {self.server_ip}:{self.server_port}")
+        logger.info("Connecting to %s:%s", self.server_ip, self.server_port)
 
         try:
             loop = asyncio.get_event_loop()
@@ -483,7 +483,7 @@ class MockSensorDevice:
             self.timesync_task = asyncio.create_task(self.periodic_timesync())
 
         except Exception as e:
-            logger.error(f"Connection failed: {e}")
+            logger.error("Connection failed: %s", e)
             if self.sock:
                 with contextlib.suppress(Exception):
                     self.sock.close()
@@ -503,7 +503,7 @@ class MockSensorDevice:
         await loop.sock_sendall(sock, encoded)
 
         self.config_sent.set()
-        logger.info(f"Sent CONFIG ({len(encoded)} bytes)")
+        logger.info("Sent CONFIG (%d bytes)", len(encoded))
 
     # ---------------------------------------------------------------------- #
     # Command receive loop                                                     #
@@ -555,7 +555,7 @@ class MockSensorDevice:
                         packet_data = buffer[:packet_len]
                         packet = decode_packet_client(packet_data)
 
-                        logger.debug(f"Decoded {packet.__class__.__name__} ({packet_len} bytes)")
+                        logger.debug("Decoded %s (%d bytes)", packet.__class__.__name__, packet_len)
 
                         if isinstance(packet, TimesyncResponsePacket):
                             t1_us = packet.t1_echo_us
@@ -564,7 +564,7 @@ class MockSensorDevice:
                             t4_us = int(time.monotonic_ns() // 1000) & 0xFFFFFFFFFFFFFFFF
 
                             self.timesync_offset = ((t1_us - t2_us) + (t4_us - t3_us)) // 2
-                            logger.info(f"TIMESYNC: locked to server (offset={self.timesync_offset} us)")
+                            logger.info("TIMESYNC: locked to server (offset=%s us)", self.timesync_offset)
 
                             ack = AckPacket.create(ack_packet=packet)
                             await loop.sock_sendall(sock, ack.encode())
@@ -601,14 +601,14 @@ class MockSensorDevice:
                     except ValueError:
                         break
                     except Exception as e:
-                        logger.error(f"Error decoding packet: {e}")
+                        logger.error("Error decoding packet: %s", e)
                         break
 
         except asyncio.CancelledError:
             logger.info("Command handler cancelled")
             raise
         except Exception as e:
-            logger.error(f"Command handler error: {e}")
+            logger.error("Command handler error: %s", e)
         finally:
             self.command_task = None
             task = asyncio.current_task()
@@ -629,7 +629,7 @@ class MockSensorDevice:
                     await loop.sock_sendall(sock, timesync_req.encode())
                     logger.debug("Sent periodic TIMESYNC_REQ")
                 except Exception as e:
-                    logger.error(f"Periodic timesync failed: {e}")
+                    logger.error("Periodic timesync failed: %s", e)
                     break
         except asyncio.CancelledError:
             raise
@@ -649,13 +649,13 @@ class MockSensorDevice:
         control = self._device_config.controls_by_id.get(command_id)
         if control is not None:
             self.control_states[control.name] = control_state_str(state)
-            logger.info(f"Control: {control.name} → {str(state)}")
+            logger.info("Control: %s → %s", control.name, state)
 
             await self.send_status(packet)
 
             self.control_handled.set()
         else:
-            logger.error(f"Invalid command_id: {command_id}")
+            logger.error("Invalid command_id: %s", command_id)
             nack = NackPacket.create(nack_packet=packet, error_code=ErrorCode.INVALID_ID)
             await loop.sock_sendall(self.sock, nack.encode())
 
@@ -665,7 +665,7 @@ class MockSensorDevice:
 
         self.stream_frequency = packet.frequency_hz
         self.streaming = True
-        logger.info(f"Starting stream at {self.stream_frequency} Hz")
+        logger.info("Starting stream at %s Hz", self.stream_frequency)
 
         loop = asyncio.get_event_loop()
         ack = AckPacket.create(ack_packet=packet)
@@ -783,8 +783,8 @@ class MockSensorDevice:
 
         logger.info("Sent STATUS: ACTIVE")
         logger.info(
-            "Control states: "
-            + ", ".join(f"{c.name}={self.control_states.get(c.name, 'UNKNOWN')}" for c in self._device_config.controls_by_id.values())
+            "Control states: %s",
+            ", ".join(f"{c.name}={self.control_states.get(c.name, 'UNKNOWN')}" for c in self._device_config.controls_by_id.values()),
         )
 
     async def send_unsolicited_status(self) -> None:
@@ -810,12 +810,12 @@ class MockSensorDevice:
         and auto-reconnects after disconnects.
         """
         logger.info("=== Mock Sensor Device Started ===")
-        logger.info(f"Device name: {self.device_name}")
-        logger.info("Sensors: " + ", ".join(f"{s.name} ({s.unit})" for s in self._device_config.sensors_by_id.values()))
-        logger.info("Controls: " + ", ".join(c.name for c in self._device_config.controls_by_id.values()))
+        logger.info("Device name: %s", self.device_name)
+        logger.info("Sensors: %s", ", ".join(f"{s.name} ({s.unit})" for s in self._device_config.sensors_by_id.values()))
+        logger.info("Controls: %s", ", ".join(c.name for c in self._device_config.controls_by_id.values()))
 
         if self.server_ip:
-            logger.info(f"Connecting directly to {self.server_ip}")
+            logger.info("Connecting directly to %s", self.server_ip)
             await self.connect_to_server()
         else:
             self._auto_reconnect = True
