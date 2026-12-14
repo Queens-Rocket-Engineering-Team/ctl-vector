@@ -117,7 +117,7 @@ class ESPDeviceSession:
         return {control.name.upper(): control for control in self.qlcp_config.controls_by_id.values()}
 
     def register_missed_heartbeat(self) -> bool:
-        """Increment the missed heartbeat count and return True if the session has exceeded the miss limit."""
+        """Count a missed heartbeat and return whether the miss limit has been reached."""
         self._missed_heartbeat_acks += 1
         return self._missed_heartbeat_acks >= self.HEARTBEAT_ACK_MISS_LIMIT
 
@@ -194,7 +194,7 @@ class ESPConnectionRuntime:
         return self.devices.is_current(session)
 
     def get_device_by_address(self, address: str) -> ESPDeviceSession | None:
-        """Return the registered device session for a given UDP address, or None if not registered."""
+        """Return the session registered at this address, or None if there is none."""
         return self.devices.by_address(address)
 
     async def accept_connection(
@@ -639,7 +639,7 @@ class ESPConnectionRuntime:
         )
 
     def _teardown_session(self, session: ESPDeviceSession, *, reason: str) -> None:
-        """Teardown a device session by cleaning it up and removing it from the registry."""
+        """Clean up the session and mark it disconnected. The caller handles registry removal."""
         self.cleanup_device(session, reason=reason)
         self._emit(self.system_state.mark_disconnected(session))
 
@@ -756,7 +756,7 @@ class ESPConnectionRuntime:
         )
 
     def _publish_failed_command_events(self, commands: list[CommandRecord]) -> None:
-        """Publish state events for commands that have failed due to connection closure or timeout."""
+        """Publish state events for pending commands that failed when the connection closed."""
         for command in commands:
             self._emit(self.system_state.record_command_timed_out(command))
 
