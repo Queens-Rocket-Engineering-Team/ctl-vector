@@ -51,6 +51,7 @@ build-backend = "hatchling.build"
 [tool.mypy]
 strict = false
 ignore_missing_imports = true
+warn_unused_ignores = true
 
 [tool.mypy-plotly]
 ignore_missing_imports = true

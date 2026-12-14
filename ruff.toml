@@ -27,6 +27,7 @@ extend-select = [
     "RUF012",  # Mutable class attributes
     "RUF043",  # Unescaped regex patterns
     "RUF059",  # Unused unpacked variables
+    "RUF100",  # Unused noqa directives
 ]
 
 [lint.per-file-ignores]
