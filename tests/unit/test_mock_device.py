@@ -2,13 +2,13 @@ from itertools import pairwise
 
 import pytest
 
-from vector.qlcp.config_models import SensorConfig
 from tests.mock_device import (
     MOCK_SIGNAL_AMPLITUDE,
     MOCK_SIGNAL_FREQUENCY_HZ,
     sensor_signal_center_amplitude,
     sensor_signal_value,
 )
+from vector.qlcp.config_models import SensorConfig
 
 
 def test_mock_signal_is_time_based_not_sample_based() -> None:

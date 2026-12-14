@@ -15,12 +15,12 @@ import contextlib
 import socket
 from typing import TYPE_CHECKING, Any
 
+from tests.mock_device import MockSensorDevice
 from vector.qlcp.enums import ControlState, PacketType
 from vector.runtime.command_tracker import CommandLifecycle, CommandTracker
 from vector.runtime.esp_connection_runtime import ESPConnectionRuntime, ESPDeviceSession
 from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryRuntime
 from vector.state.system_state import SystemState
-from tests.mock_device import MockSensorDevice
 
 
 if TYPE_CHECKING:

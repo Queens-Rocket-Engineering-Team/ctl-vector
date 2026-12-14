@@ -16,7 +16,7 @@ from vector.runtime.services import RuntimeServices
 
 def _bool_control(name: str) -> ControlConfig:
     return ControlConfig(
-        id=0, name=name, group="valve", default=ControlState.CLOSED, type=ControlType.BOOL, unit=None
+        id=0, name=name, group="valve", default=ControlState.CLOSED, type=ControlType.BOOL, unit=None,
     )
 
 

@@ -6,10 +6,10 @@ from typing import Any, cast
 import orjson
 from fastapi import WebSocket
 
+from tests.unit.test_system_state import _make_device
 from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.state_stream import STATE_STREAM_MAX_QUEUE, StateStream
 from vector.state.system_state import SystemState
-from tests.unit.test_system_state import _make_device
 
 
 class FakeWebSocket:
@@ -40,7 +40,7 @@ class FakeWebSocket:
 
 
 def _as_websocket(websocket: FakeWebSocket) -> WebSocket:
-    return cast(WebSocket, websocket)
+    return cast("WebSocket", websocket)
 
 
 def _make_state() -> SystemState:
@@ -211,13 +211,13 @@ def test_overflow_sentinel_unblocks_drain_loop() -> None:
         # A hang here means the sentinel did not unblock the drain loop.
         try:
             await asyncio.wait_for(client_task, timeout=2.0)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             client_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await client_task
             raise AssertionError(
                 "handle_client hung after overflow — _DRAIN_SHUTDOWN sentinel did not "
-                "unblock the drain loop"
+                "unblock the drain loop",
             )
 
     asyncio.run(run())

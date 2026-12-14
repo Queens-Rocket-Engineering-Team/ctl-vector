@@ -27,7 +27,7 @@ def _register_device(state: SystemState, device_name: str = "MockDevice", addres
             "device_name": device_name,
             "sensors": {"pressure_transducer": {"PT101": {"sensor_index": "PT1", "unit": "PSI"}}},
             "controls": {"valve": {"AV101": {"control_index": "AV1", "type": "BOOL", "default_state": "CLOSED"}}},
-        }
+        },
     )
     session = SimpleNamespace(
         name=config.name,

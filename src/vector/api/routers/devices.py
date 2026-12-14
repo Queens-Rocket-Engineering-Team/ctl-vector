@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Iterable
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -36,7 +36,7 @@ class ControlCommand(BaseModel):
 
 
 CommandRequest = Annotated[
-    Union[GetSingleCommand, StopCommand, StreamCommand, ControlCommand],
+    GetSingleCommand | StopCommand | StreamCommand | ControlCommand,
     Field(discriminator="command"),
 ]
 

@@ -131,7 +131,7 @@ class CommandTracker:
         now: float | None = None,
         control_id: int | None = None,
         control_name: str | None = None,
-        requested_state: ControlState | float | int | None = None,
+        requested_state: ControlState | float | None = None,
         ack_expected: bool | None = None,
     ) -> CommandRecord:
         record = CommandRecord(

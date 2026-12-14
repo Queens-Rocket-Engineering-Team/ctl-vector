@@ -148,7 +148,7 @@ def _make_session(
     session.record_heartbeat_ack = record_heartbeat_ack
     session.register_missed_heartbeat = register_missed_heartbeat
     session.close = close
-    return cast(ESPDeviceSession, session)
+    return cast("ESPDeviceSession", session)
 
 
 def test_runtime_registers_valid_device() -> None:
@@ -318,7 +318,7 @@ def test_first_missed_heartbeat_event_reports_miss_count() -> None:
     assert removed is False
     event = stream.events[-1]
     assert event["type"] == "heartbeat.updated"
-    heartbeat = cast(dict[str, Any], event["heartbeat"])
+    heartbeat = cast("dict[str, Any]", event["heartbeat"])
     assert heartbeat["consecutive_misses"] == 1
     assert heartbeat["state"] == "missed"
 

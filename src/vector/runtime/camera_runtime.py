@@ -268,7 +268,7 @@ class CameraRuntime:
                 raise RuntimeError(msg)
 
             camera.set_recording(recording)
-        except asyncio.TimeoutError as err:
+        except TimeoutError as err:
             logger.exception("Media server API request to %s recording timed out for camera at %s", action, ip)
             raise RuntimeError("Media server API request timed out") from err
         except RuntimeError:
