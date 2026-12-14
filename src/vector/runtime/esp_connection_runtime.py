@@ -634,9 +634,10 @@ class ESPConnectionRuntime:
             heartbeat_task.cancel()
             logger.info("Cancelled heartbeat task for %s", session.name)
 
-        self._publish_failed_command_events(
-            self.command_tracker.fail_connection(session.connection_key, reason=reason),
-        )
+        # Mark all outbound commands as timed out
+        pending_commands = self.command_tracker.fail_connection(session.connection_key, reason=reason)
+        for command in pending_commands:
+            self._emit(self.system_state.record_command_timed_out(command))
 
     def _teardown_session(self, session: ESPDeviceSession, *, reason: str) -> None:
         """Clean up the session and mark it disconnected. The caller handles registry removal."""
@@ -754,11 +755,6 @@ class ESPConnectionRuntime:
                 command.requested_state,
             )
         )
-
-    def _publish_failed_command_events(self, commands: list[CommandRecord]) -> None:
-        """Publish state events for pending commands that failed when the connection closed."""
-        for command in commands:
-            self._emit(self.system_state.record_command_timed_out(command))
 
     async def run_tcp_listener(self, *, port: int = TCP_PORT, backlog: int = 5) -> None:
         """Bind the TCP server socket and accept device connections until cancelled."""
