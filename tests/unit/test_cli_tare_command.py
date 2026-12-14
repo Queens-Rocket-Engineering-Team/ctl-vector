@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, cast
+from collections.abc import Callable
+from typing import cast
 from unittest.mock import MagicMock
 
 from vector.daemons.cli_terminal import handle_server_command
@@ -11,7 +12,7 @@ from vector.runtime.telemetry_ingest import TareCaptureError
 from vector.state.system_state import SystemState
 
 
-def _make_runtime(capture: Any = None) -> tuple[RuntimeServices, SystemState, list[dict]]:
+def _make_runtime(capture: Callable[..., tuple[float, str, int]] | None = None) -> tuple[RuntimeServices, SystemState, list[dict]]:
     """Build a runtime with a real SystemState and a telemetry_runtime whose capture is stubbed."""
     system_state = SystemState(command_tracker=CommandTracker())
     published: list[dict] = []

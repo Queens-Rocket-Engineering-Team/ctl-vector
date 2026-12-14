@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from collections.abc import Callable
 from typing import Any, cast
 
 import orjson
@@ -48,7 +49,7 @@ def _make_state() -> SystemState:
     return SystemState(command_tracker=CommandTracker())
 
 
-async def _wait_for(condition: Any, *, timeout: float = 1.0, tick: float = 0.01) -> bool:
+async def _wait_for(condition: Callable[[], bool], *, timeout: float = 1.0, tick: float = 0.01) -> bool:
     deadline = asyncio.get_event_loop().time() + timeout
     while asyncio.get_event_loop().time() < deadline:
         if condition():
