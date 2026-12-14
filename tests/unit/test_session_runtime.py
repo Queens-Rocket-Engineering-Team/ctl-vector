@@ -22,11 +22,13 @@ if TYPE_CHECKING:
 
 def _register_device(state: SystemState, device_name: str = "MockDevice", address: str = "10.0.0.1") -> None:
     """Register a device so a recording started now knows its columns."""
-    config = parse_config({
-        "device_name": device_name,
-        "sensors": {"pressure_transducer": {"PT101": {"sensor_index": "PT1", "unit": "PSI"}}},
-        "controls": {"valve": {"AV101": {"control_index": "AV1", "type": "BOOL", "default_state": "CLOSED"}}},
-    })
+    config = parse_config(
+        {
+            "device_name": device_name,
+            "sensors": {"pressure_transducer": {"PT101": {"sensor_index": "PT1", "unit": "PSI"}}},
+            "controls": {"valve": {"AV101": {"control_index": "AV1", "type": "BOOL", "default_state": "CLOSED"}}},
+        }
+    )
     session = SimpleNamespace(
         name=config.name,
         address=address,
@@ -83,25 +85,6 @@ class _FakeCameraRuntime:
         return True
 
 
-class _FakeAudioRuntime:
-    def __init__(self, *, error: Exception | None = None) -> None:
-        self._error = error
-        self.output_dir: Path | None = None
-        self.stopped = False
-
-    def start(self, output_dir: Path) -> dict[str, str]:
-        if self._error is not None:
-            raise self._error
-        self.output_dir = output_dir
-        return {"status": "started"}
-
-    def stop(self) -> dict[str, str | None]:
-        if self._error is not None:
-            raise RuntimeError("not recording")
-        self.stopped = True
-        return {"status": "stopped", "file": "voice.opus"}
-
-
 class _FakeStateStream:
     def __init__(self) -> None:
         self.events: list[dict[str, object]] = []
@@ -116,27 +99,24 @@ def _make_runtime(
     *,
     cameras: list[str] | None = None,
     camera_failures: dict[str, str] | None = None,
-    audio_error: Exception | None = None,
     cameras_hang_on_stop: bool = False,
     camera_start_delay_s: float = 0.0,
     shutdown_timeout_s: float = 30.0,
-) -> tuple[SessionRuntime, SystemState, TelemetrySessionPublisher, _FakeStateStream, _FakeCameraRuntime, _FakeAudioRuntime]:
+) -> tuple[SessionRuntime, SystemState, TelemetrySessionPublisher, _FakeStateStream, _FakeCameraRuntime]:
     state = SystemState(command_tracker=CommandTracker())
     _register_device(state)
     publisher = TelemetrySessionPublisher()
     stream = _FakeStateStream()
     camera_runtime = _FakeCameraRuntime(cameras, camera_failures, hangs_on_stop=cameras_hang_on_stop, start_delay_s=camera_start_delay_s)
-    audio_runtime = _FakeAudioRuntime(error=audio_error)
     runtime = SessionRuntime(
         paths=RecordingPaths.from_config({"root": str(tmp_path), "mediamtx_container_root": "/recordings"}),
         telemetry_publisher=publisher,
         system_state=state,
         state_stream=stream,  # type: ignore[arg-type]
         camera_runtime=camera_runtime,  # type: ignore[arg-type]
-        audio_runtime=audio_runtime,  # type: ignore[arg-type]
         shutdown_timeout_s=shutdown_timeout_s,
     )
-    return runtime, state, publisher, stream, camera_runtime, audio_runtime
+    return runtime, state, publisher, stream, camera_runtime
 
 
 def _batch(value: float = 1.0) -> TelemetryBatch:
@@ -178,7 +158,7 @@ def test_slugify_produces_ids_the_path_guard_accepts(name: str, expected: str) -
 def test_start_creates_a_session_and_records_telemetry(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, stream, cameras, audio = _make_runtime(tmp_path, cameras=["10.0.0.5"])
+        runtime, _state, publisher, stream, cameras = _make_runtime(tmp_path, cameras=["10.0.0.5"])
 
         status = await runtime.start("Hot Fire 3")
         publisher.publish_batch(_batch())
@@ -191,7 +171,7 @@ def test_start_creates_a_session_and_records_telemetry(tmp_path: Path) -> None:
         assert metadata["telemetry"]["rows"] == 1
         assert (session_dir / "telemetry.csv").is_file()
         assert json.loads((session_dir / "session.json").read_text())["status"] == "completed"
-        assert cameras.stopped and audio.stopped
+        assert cameras.stopped
         assert [event["type"] for event in stream.events] == ["session.started", "session.updated", "session.stopped"]
 
     asyncio.run(run())
@@ -200,7 +180,7 @@ def test_start_creates_a_session_and_records_telemetry(tmp_path: Path) -> None:
 def test_camera_video_dir_is_translated_into_the_media_server_filesystem(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, _publisher, _stream, cameras, _audio = _make_runtime(tmp_path, cameras=["10.0.0.5"])
+        runtime, _state, _publisher, _stream, cameras = _make_runtime(tmp_path, cameras=["10.0.0.5"])
 
         status = await runtime.start("hotfire")
         video_dir = cameras.session_video_dir
@@ -214,7 +194,7 @@ def test_camera_video_dir_is_translated_into_the_media_server_filesystem(tmp_pat
 def test_telemetry_is_only_recorded_between_start_and_stop(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras, _audio = _make_runtime(tmp_path)
+        runtime, _state, publisher, _stream, _cameras = _make_runtime(tmp_path)
 
         publisher.publish_batch(_batch())  # before: dropped
         status = await runtime.start("hotfire")
@@ -270,22 +250,6 @@ def test_a_failing_camera_does_not_stop_the_others_or_the_session(tmp_path: Path
         assert components["telemetry"]["status"] == "ok"
 
         await runtime.stop()
-
-    asyncio.run(run())
-
-
-def test_audio_failure_is_recorded_but_the_session_still_runs(tmp_path: Path) -> None:
-
-    async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras, _audio = _make_runtime(tmp_path, audio_error=ConnectionRefusedError("mumble is down"))
-
-        status = await runtime.start("hotfire")
-        publisher.publish_batch(_batch())
-        metadata = await runtime.stop()
-
-        assert status["components"]["audio"]["status"] == "failed"
-        assert "mumble is down" in status["components"]["audio"]["detail"]
-        assert metadata["telemetry"]["rows"] == 1
 
     asyncio.run(run())
 
@@ -421,7 +385,7 @@ def test_a_failure_while_stopping_still_returns_the_runtime_to_idle(tmp_path: Pa
 def test_finalize_on_shutdown_closes_the_csv_even_when_cameras_hang(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras, _audio = _make_runtime(
+        runtime, _state, publisher, _stream, _cameras = _make_runtime(
             tmp_path,
             cameras=["10.0.0.5"],
             cameras_hang_on_stop=True,
@@ -449,7 +413,7 @@ def test_finalize_on_shutdown_is_a_no_op_when_idle(tmp_path: Path) -> None:
 def test_finalize_on_shutdown_waits_for_a_start_still_in_flight(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras, _audio = _make_runtime(
+        runtime, _state, publisher, _stream, _cameras = _make_runtime(
             tmp_path,
             cameras=["10.0.0.5"],
             camera_start_delay_s=0.3,

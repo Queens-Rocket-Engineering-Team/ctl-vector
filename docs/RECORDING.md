@@ -2,13 +2,13 @@
 
 [Architecture overview](../ARCHITECTURE.md) · [Telemetry](TELEMETRY.md) · [Session API](../src/vector/api/routers/sessions.py)
 
-A recording **session** collects a test's telemetry, camera video, available Mumble audio, and metadata into one directory. This is distinct from an `ESPDeviceSession`, which represents a node's TCP connection. [SessionRuntime](../src/vector/runtime/session_runtime.py) coordinates recording, while each component owns its I/O.
+A recording **session** collects a test's telemetry, camera video, and metadata into one directory. This is distinct from an `ESPDeviceSession`, which represents a node's TCP connection. [SessionRuntime](../src/vector/runtime/session_runtime.py) coordinates recording, while each component owns its I/O.
 
 ## Session lifetime
 
 The state transitions are `idle → starting → active → stopping → idle`. An asyncio lock serializes start and stop requests, and conflicting operations return HTTP `409`.
 
-On start, the runtime creates a directory, derives the CSV columns from known devices, and attaches its writer to the permanent `TelemetrySessionPublisher`. This attachment happens without an `await`, so the ingest loop cannot observe a partly constructed writer. It publishes recording state, writes `session.json`, and starts the camera and audio components. Opening the telemetry writer is mandatory. A camera or audio failure is recorded under `components` and the session continues: the remaining data is still useful.
+On start, the runtime creates a directory, derives the CSV columns from known devices, and attaches its writer to the permanent `TelemetrySessionPublisher`. This attachment happens without an `await`, so the ingest loop cannot observe a partly constructed writer. It publishes recording state, writes `session.json`, and starts the camera. Opening the telemetry writer is mandatory. A camera failure is recorded under `components` and the session continues: the remaining data is still useful.
 
 Starting a recording does not start node streaming or change its rate. HELM or the CLI controls acquisition separately. A successfully opened CSV can therefore remain empty if no telemetry arrives.
 
@@ -40,7 +40,6 @@ recordings/
   2026-08-10_143005_hot-fire-3/
     session.json
     telemetry.csv
-    audio/...
     video/...
 ```
 
@@ -94,16 +93,10 @@ CSV sensor values are tared and rounded to four decimal places. An empty sensor 
 
 Control columns use the declared group and name. The writer encodes a boolean in group `valve` as `1` for `OPEN`; other boolean groups use `1` for `CLOSED`. Numeric controls retain their reported value. This is a CSV convention tied to group names, so a newly introduced group needs deliberate handling. The layout follows the earlier GUI recorder for analysis compatibility, with numeric controls added explicitly.
 
-## Audio and older integrations
-
-[AudioRuntime](../src/vector/runtime/audio_runtime.py) joins Mumble as a recorder, writes temporary WAV audio, and transcodes it to Opus through ffmpeg on stop. Connection and transcoding are blocking operations dispatched to threads by the session runtime.
-
-Mumble is not currently used for operations communications. Its recording integration remains available, so a session may have no audio even when telemetry and video are present.
-
 [KasaRuntime](../src/vector/runtime/kasa_runtime.py) is a legacy smart-outlet integration for tank heaters. The run-tank heater now uses a Control Node with a local PID loop. Kasa discovery, API routes, state, and CSV columns remain available, but this path is outside QLCP command tracking and ESTOP.
 
 ## Changing this subsystem
 
 Coordinate artifacts and metadata in `SessionRuntime`, CSV semantics in `SessionTelemetryWriter`, camera lifecycle in `CameraRuntime`, and MediaMTX HTTP details in its integration client. Preserve the attach/detach boundary and shared-path mapping.
 
-The [session tests](../tests/unit/test_session_runtime.py) cover conflicts, partial failures, and shutdown. [CSV tests](../tests/unit/test_session_telemetry.py) cover columns and late devices; [camera tests](../tests/unit/test_camera_runtime.py) cover media control. The [recording integration test](../tests/integration/test_session_recording_integration.py) follows simulated telemetry into files and a downloadable archive; it uses substitutes for camera and audio services.
+The [session tests](../tests/unit/test_session_runtime.py) cover conflicts, partial failures, and shutdown. [CSV tests](../tests/unit/test_session_telemetry.py) cover columns and late devices; [camera tests](../tests/unit/test_camera_runtime.py) cover media control. The [recording integration test](../tests/integration/test_session_recording_integration.py) follows simulated telemetry into files and a downloadable archive; it uses substitutes for camera services.

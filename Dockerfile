@@ -35,22 +35,13 @@ COPY --from=ghcr.io/astral-sh/uv@sha256:9a23023be68b2ed09750ae636228e903a54a05ea
 WORKDIR /app
 
 # Cache runtime Python dependencies in the final image before copying app
-# source. git is needed only while uv fetches git-sourced dependencies.
+# source.
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    apk add --no-cache --virtual .git-deps git && \
-    uv sync --locked --no-install-project --no-dev && \
-    apk del .git-deps
+    uv sync --locked --no-install-project --no-dev
 
 RUN mkdir -p recordings
-
-# Install opus and ffmpeg for audio recording
-RUN apk add --no-cache opus opus-dev ffmpeg
-
-# opuslib doesn't find the library correctly on alpine, so we have to patch it to use the correct name
-RUN sed -i 's/lib_location = find_library(.opus.)/lib_location = "libopus.so.0"/' \
-    /app/.venv/lib/python3.13/site-packages/opuslib/api/__init__.py
 
 # Copy only runtime source from the host. Generated protocol artifacts are
 # copied from protocol-builder so host artifacts cannot leak into the image.

@@ -6,8 +6,6 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from vector.config import MumbleConfig
-from vector.runtime.audio_runtime import AudioRuntime
 from vector.runtime.camera_runtime import CameraRuntime
 from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.kasa_runtime import KasaRuntime
@@ -21,38 +19,6 @@ def _make_kasa_runtime() -> KasaRuntime:
     system_state = SystemState(command_tracker=tracker)
     state_stream = StateStream(system_state)
     return KasaRuntime(system_state=system_state, state_stream=state_stream)
-
-
-# ---------------------------------------------------------------------------
-# AudioRuntime
-# ---------------------------------------------------------------------------
-
-
-def _make_audio_config(tmp_path: Path) -> MumbleConfig:
-    return cast(MumbleConfig, {
-        "ip": "127.0.0.1",
-        "port": 64738,
-        "temp_recording_dir": str(tmp_path / "tmp"),
-    })
-
-
-def test_audio_start_raises_when_already_recording(tmp_path: Path) -> None:
-    config = _make_audio_config(tmp_path)
-    runtime = AudioRuntime(config)
-
-    # Force the "already recording" branch by setting _mumble to a truthy value.
-    runtime._mumble = MagicMock()  # type: ignore[assignment]
-
-    with pytest.raises(RuntimeError, match="already recording"):
-        runtime.start(tmp_path / "audio")
-
-
-def test_audio_stop_raises_when_not_recording(tmp_path: Path) -> None:
-    config = _make_audio_config(tmp_path)
-    runtime = AudioRuntime(config)
-
-    with pytest.raises(RuntimeError, match="not recording"):
-        runtime.stop()
 
 
 # ---------------------------------------------------------------------------

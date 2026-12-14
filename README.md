@@ -34,7 +34,7 @@ Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the deployment diagram, code m
 | Nodes and commands | [Discovery, connection lifetime, response tracking](docs/NODES.md) |
 | Telemetry | [Ingest, timestamps, taring, display downsampling](docs/TELEMETRY.md) |
 | HELM and other clients | [REST, WebSocket state, client capabilities](docs/CLIENTS.md) |
-| Recording and media | [Sessions, CSV, cameras, audio](docs/RECORDING.md) |
+| Recording and media | [Sessions, CSV, cameras](docs/RECORDING.md) |
 | QLCP | [Shared C library, CFFI build, versioning](docs/QLCP.md) |
 | Safety | [Hardware defaults, node watchdogs, loss of GUI control](docs/SAFETY.md) |
 
@@ -52,7 +52,7 @@ Edit [config.yaml](config.yaml) for your service addresses and cameras. For a si
 
 ### Run with Docker
 
-The development stack builds VECTOR locally and starts MediaMTX, Mumble, and HELM's tablet web build. It uses host networking for node discovery and device traffic.
+The development stack builds VECTOR locally and starts MediaMTX and HELM's tablet web build. It uses host networking for node discovery and device traffic.
 
 ```bash
 mkdir -p recordings
@@ -69,7 +69,7 @@ The server and MediaMTX run as UID/GID `1000:1000` by default. Set `DOCKER_UID` 
 
 ### Run from source
 
-Install Python 3.12+, [uv](https://docs.astral.sh/uv/), Git, GCC, CMake, and make. The audio integration also needs the system Opus library; recording audio uses ffmpeg.
+Install Python 3.12+, [uv](https://docs.astral.sh/uv/), Git, GCC, CMake, and make.
 
 ```bash
 uv sync
@@ -78,7 +78,7 @@ uv run -m vector
 
 Installation builds the native QLCP library and Python extension. After changing the protocol library, rebuild with `uv sync --reinstall-package vector`; see [QLCP bindings](docs/QLCP.md#what-installation-builds).
 
-The local process starts VECTOR only. MediaMTX and Mumble are separate services configured in YAML. VS Code users can install the repository's recommended extensions and select the `.venv` interpreter.
+The local process starts VECTOR only. MediaMTX is a separate service configured in YAML. VS Code users can install the repository's recommended extensions and select the `.venv` interpreter.
 
 ### Work without hardware
 
@@ -109,7 +109,6 @@ VECTOR reads `./config.yaml` by default. `PROP_CONFIG` selects another path, and
 | `accounts.camera` | Camera credentials for ONVIF |
 | `cameras` | Camera IP addresses and ONVIF ports |
 | `services.mediamtx` | MediaMTX host and configuration API port |
-| `services.mumble` | Voice server connection and temporary audio directory |
 | `services.recordings` | VECTOR and MediaMTX paths to the same recordings directory |
 
 The Compose stack exposes these services:
@@ -119,7 +118,6 @@ The Compose stack exposes these services:
 | `server` | VECTOR API on `8000`; QLCP TCP on `50000`, UDP telemetry on `50001`, multicast discovery at `239.100.0.1:10000` |
 | `media` | Camera relay/recorder; configuration API on `9997`, WebRTC signaling on `8889` |
 | `gui` | Static HELM tablet build on `8080`; the browser connects directly to VECTOR and MediaMTX |
-| `mumble` | Voice server on `64738` for the retained audio integration |
 
 The tablet build has [limited command capabilities](docs/CLIENTS.md#client-capabilities-and-assumptions). It is separate from HELM's desktop application at the control point.
 
@@ -137,6 +135,6 @@ Point HELM at the server's IP. The API reference is available at `/docs` on port
 
 Tares are applied on the server so all clients see the same zeroed readings. They survive node reconnects and are cleared on server restart. See [telemetry](docs/TELEMETRY.md#taring) for sample capture and name matching.
 
-Recording sessions collect telemetry, available video/audio, and `session.json` into one directory. VECTOR's recordings are the default source for analysis; HELM also keeps a CSV backup at the control point. HELM coordinates acquisition and recording; calling `POST /v1/sessions/start` directly starts recording without changing node stream rates. Stop with `POST /v1/sessions/stop`, then download through the session API. See [recording and media](docs/RECORDING.md) for endpoints, formats, and retention.
+Recording sessions collect telemetry, available video, and `session.json` into one directory. VECTOR's recordings are the default source for analysis; HELM also keeps a CSV backup at the control point. HELM coordinates acquisition and recording; calling `POST /v1/sessions/start` directly starts recording without changing node stream rates. Stop with `POST /v1/sessions/stop`, then download through the session API. See [recording and media](docs/RECORDING.md) for endpoints, formats, and retention.
 
 VECTOR's GUI watchdog attempts ESTOP after ten minutes with no `/ws/state` clients, including after a boot where no GUI connects. Any state client counts, including a tablet, so field tablets are expected to be disconnected during armed operations. Read the [safety guide](docs/SAFETY.md) for the node watchdogs, hardware defaults, and meaning of a successful command send.

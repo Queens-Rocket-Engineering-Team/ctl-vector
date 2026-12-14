@@ -12,11 +12,6 @@ services:
   mediamtx:
     ip: localhost
     api_port: 9997
-  mumble:
-    ip: localhost
-    port: 64738
-    password: ""
-    temp_recording_dir: /tmp/mumble_recordings
 
 cameras:
   - ip: 192.168.0.105

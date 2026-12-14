@@ -71,15 +71,6 @@ services:
       # Same tree the server mounts, at the path config.yaml calls mediamtx_container_root.
       - ./recordings:/recordings
 
-  mumble:
-    image: mumblevoip/mumble-server:latest
-    ports:
-      - "64738:64738"
-      - "64738:64738/udp"
-    volumes:
-      - ./murmur.ini:/etc/mumble/murmur.ini
-      - murmur-data:/data
-
   # View-only GUI for engineers at the pad, reachable at :8080.
   #
   # Pulled rather than built: the GUI lives in ctl-helm and is
@@ -97,6 +88,3 @@ services:
       # Unset means the GUI targets whichever host served the page, which is
       # what you want when it runs alongside the server.
       - PROP_SERVER_IP=${PROP_SERVER_IP:-}
-
-volumes:
-  murmur-data:

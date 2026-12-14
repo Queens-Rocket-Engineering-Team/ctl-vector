@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Text artifacts are worth deflating; video and Opus audio are already compressed, so
+# Text artifacts are worth deflating; video is already compressed, so
 # storing them avoids burning CPU for nothing.
 DEFLATED_SUFFIXES = frozenset({".csv", ".json", ".txt", ".log"})
 

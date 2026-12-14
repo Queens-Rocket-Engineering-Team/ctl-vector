@@ -7,39 +7,39 @@ class AccountServiceConfig(TypedDict):
     username: str
     password: str
 
+
 class CameraConfig(TypedDict):
     ip: str
     onvif_port: int
+
 
 class MediaMTXConfig(TypedDict):
     ip: str
     api_port: int
 
-class MumbleConfig(TypedDict):
-    ip: str
-    port: int
-    password: str
-    temp_recording_dir: str
 
 class RecordingsConfig(TypedDict):
     root: str
     mediamtx_container_root: str
 
+
 class ServicesConfig(TypedDict):
     mediamtx: MediaMTXConfig
-    mumble: MumbleConfig
     recordings: RecordingsConfig
+
 
 class ServerConfig(TypedDict):
     accounts: dict[str, AccountServiceConfig]
     cameras: list[CameraConfig]
     services: ServicesConfig
 
+
 RECORDINGS_DEFAULTS: RecordingsConfig = {
     "root": "./recordings",
     # Must match the media service's bind mount in the compose files.
     "mediamtx_container_root": "/recordings",
 }
+
 
 def load_config(config_path: str) -> ServerConfig:
     try:
