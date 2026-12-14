@@ -48,7 +48,3 @@ class DeviceRegistry:
     def clear(self) -> None:
         """Remove all registered device sessions."""
         self._by_address.clear()
-
-    def pop(self, address: str, default: ESPDeviceSession | None = None) -> ESPDeviceSession | None:
-        """Remove and return the registered session for *address*, or *default* if not registered."""
-        return self._by_address.pop(address, default)
