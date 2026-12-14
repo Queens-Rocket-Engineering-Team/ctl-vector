@@ -76,7 +76,7 @@ async def _harness(root: Path) -> AsyncGenerator[tuple[ESPConnectionRuntime, Sys
 
     state = SystemState(command_tracker=CommandTracker())
     stream = _FakeStateStream()
-    esp_runtime = ESPConnectionRuntime(command_tracker=CommandTracker(), system_state=state, state_stream=stream)  # type: ignore[arg-type]
+    esp_runtime = ESPConnectionRuntime(command_tracker=CommandTracker(), system_state=state, state_stream=stream)
     publisher = TelemetrySessionPublisher()
     telemetry_runtime = TelemetryRuntime(esp_runtime.get_device_by_address, publisher, tare_for=state.tare_for)
     session_runtime = SessionRuntime(

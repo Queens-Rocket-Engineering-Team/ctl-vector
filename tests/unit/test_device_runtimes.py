@@ -40,7 +40,7 @@ def _register_fake_camera(runtime: CameraRuntime, ip: str = "10.0.0.1") -> Magic
     fake_camera = MagicMock()
     fake_camera.address = ip
     fake_camera.hostname = "Cam1"
-    runtime._registry[ip] = fake_camera  # type: ignore[assignment]
+    runtime._registry[ip] = fake_camera
     return fake_camera
 
 
@@ -48,22 +48,22 @@ def test_camera_require_camera_raises_key_error(tmp_path: Path) -> None:
     runtime = _make_camera_runtime(tmp_path)
 
     with pytest.raises(KeyError, match=r"10\.0\.0\.99"):
-        runtime._require_camera("10.0.0.99")  # type: ignore[attr-defined]
+        runtime._require_camera("10.0.0.99")
 
 
 def test_camera_record_path_uses_the_idle_location_outside_a_session(tmp_path: Path) -> None:
     runtime = _make_camera_runtime(tmp_path)
     camera = _register_fake_camera(runtime)
 
-    assert runtime._record_path_for(camera) == "/recordings/_unassigned/Cam1_%path_%Y%m%d_%H%M%S_%f"  # type: ignore[attr-defined]
+    assert runtime._record_path_for(camera) == "/recordings/_unassigned/Cam1_%path_%Y%m%d_%H%M%S_%f"
 
 
 def test_camera_record_path_targets_the_session_video_dir(tmp_path: Path) -> None:
     runtime = _make_camera_runtime(tmp_path)
     camera = _register_fake_camera(runtime)
-    runtime._session_video_dir = PurePosixPath("/recordings/2026-08-10_143005_hotfire/video")  # type: ignore[assignment]
+    runtime._session_video_dir = PurePosixPath("/recordings/2026-08-10_143005_hotfire/video")
 
-    assert runtime._record_path_for(camera) == "/recordings/2026-08-10_143005_hotfire/video/Cam1_%path_%Y%m%d_%H%M%S_%f"  # type: ignore[attr-defined]
+    assert runtime._record_path_for(camera) == "/recordings/2026-08-10_143005_hotfire/video/Cam1_%path_%Y%m%d_%H%M%S_%f"
 
 
 def test_camera_start_session_recording_reports_per_camera_failures(tmp_path: Path) -> None:
@@ -98,7 +98,7 @@ def test_camera_stop_session_recording_clears_the_session_dir(tmp_path: Path) ->
         runtime = _make_camera_runtime(tmp_path)
         _register_fake_camera(runtime)
         runtime._mediamtx.set_record_config = AsyncMock(return_value=MagicMock(status=200))  # type: ignore[method-assign]
-        runtime._session_video_dir = PurePosixPath("/recordings/session/video")  # type: ignore[assignment]
+        runtime._session_video_dir = PurePosixPath("/recordings/session/video")
 
         try:
             results = await runtime.stop_session_recording()
@@ -106,7 +106,7 @@ def test_camera_stop_session_recording_clears_the_session_dir(tmp_path: Path) ->
             await runtime.close()
 
         assert results == {"10.0.0.1": None}
-        assert runtime._session_video_dir is None  # type: ignore[attr-defined]
+        assert runtime._session_video_dir is None
 
     asyncio.run(run())
 
@@ -157,7 +157,7 @@ def test_kasa_get_device_returns_none_for_unknown_host() -> None:
 def test_kasa_require_device_raises_key_error() -> None:
     runtime = _make_kasa_runtime()
     with pytest.raises(KeyError, match="No Kasa device found"):
-        runtime._require_device("192.168.1.99")  # type: ignore[attr-defined]
+        runtime._require_device("192.168.1.99")
 
 
 def test_kasa_set_device_state_raises_key_error_for_unknown_host() -> None:

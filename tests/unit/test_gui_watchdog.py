@@ -249,7 +249,7 @@ def test_trip_is_recorded_in_metrics() -> None:
 
     snapshot = metrics.to_dict()
     assert snapshot["gui_watchdog"] == {"trips_total": 1}
-    events = [event for event in snapshot["recent_events"] if event["kind"] == "gui.watchdog_tripped"]  # type: ignore[union-attr]
+    events = [event for event in snapshot["recent_events"] if event["kind"] == "gui.watchdog_tripped"]
     assert len(events) == 1
     assert events[0]["targeted"] == 1
     assert events[0]["sent"] == 1

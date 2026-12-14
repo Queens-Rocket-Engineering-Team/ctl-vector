@@ -700,7 +700,7 @@ def test_remove_device_cleanup_before_mark_disconnected() -> None:
         close_called_at.append("mark_disconnected")
         return original_mark(session)
 
-    runtime.cleanup_device = recording_cleanup  # type: ignore[assignment]
+    runtime.cleanup_device = recording_cleanup  # type: ignore[method-assign]
     runtime.system_state.mark_disconnected = recording_mark  # type: ignore[assignment]
 
     runtime.remove_device(device)
@@ -727,7 +727,7 @@ def test_close_all_cleanup_before_mark_disconnected() -> None:
         close_called_at.append("mark_disconnected")
         return original_mark(session)
 
-    runtime.cleanup_device = recording_cleanup  # type: ignore[assignment]
+    runtime.cleanup_device = recording_cleanup  # type: ignore[method-assign]
     runtime.system_state.mark_disconnected = recording_mark  # type: ignore[assignment]
 
     runtime.close_all()
