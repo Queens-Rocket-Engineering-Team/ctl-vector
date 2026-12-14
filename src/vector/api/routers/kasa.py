@@ -7,7 +7,6 @@ from pydantic import BaseModel
 from vector.api.deps import get_runtime
 from vector.runtime.services import RuntimeServices
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["kasa"])
 

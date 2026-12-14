@@ -2,7 +2,6 @@ from enum import IntEnum
 
 from vector.qlcp._bindings import lib as _lib
 
-
 PacketType = IntEnum(
     "PacketType",
     {

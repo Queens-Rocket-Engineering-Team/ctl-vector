@@ -1,6 +1,7 @@
 """Composition root and lifecycle container for the server's runtime graph."""
 
 from __future__ import annotations
+
 import asyncio
 import logging
 from dataclasses import dataclass, field
@@ -23,7 +24,6 @@ from vector.runtime.telemetry_display_stream import TelemetryDisplayStream
 from vector.runtime.telemetry_ingest import TelemetryRuntime
 from vector.runtime.telemetry_stream import TelemetryStreamRuntime
 from vector.state import SystemState
-
 
 if TYPE_CHECKING:
     from vector.config import ServerConfig

@@ -1,11 +1,11 @@
 """Translation between this process's view of the recordings tree and MediaMTX's."""
 
 from __future__ import annotations
+
 import logging
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
-
 
 if TYPE_CHECKING:
     from vector.config import RecordingsConfig

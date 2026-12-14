@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import logging as stdlib_logging
 import os
 import sys
@@ -8,7 +9,6 @@ from zoneinfo import ZoneInfo
 from colorama import Fore, Style, just_fix_windows_console
 
 from vector.runtime.log_stream import LogStream, strip_ansi
-
 
 LOGGER_NAME = __name__.partition(".")[0]
 LEVEL_COLORS = {

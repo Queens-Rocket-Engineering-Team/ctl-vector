@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import re
@@ -6,7 +7,6 @@ from queue import Empty, Full, Queue
 from typing import TYPE_CHECKING
 
 from vector.runtime.ws_fanout import BoundedWebSocketFanout, JsonMessage
-
 
 if TYPE_CHECKING:
     from vector.runtime.metrics import Metrics

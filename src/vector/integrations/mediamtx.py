@@ -4,7 +4,6 @@ import aiohttp
 
 from vector.config import MediaMTXConfig
 
-
 logger = logging.getLogger(__name__)
 
 

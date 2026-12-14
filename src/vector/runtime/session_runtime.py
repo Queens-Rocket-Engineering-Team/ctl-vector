@@ -1,6 +1,7 @@
 """Recording sessions: one directory per test holding telemetry and video."""
 
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import logging
@@ -15,7 +16,6 @@ import orjson
 
 import vector
 from vector.runtime.session_telemetry import SessionTelemetryWriter, build_columns
-
 
 if TYPE_CHECKING:
     from vector.runtime.camera_runtime import CameraRuntime

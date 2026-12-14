@@ -16,13 +16,13 @@ means only that the TCP write succeeded -- not that the node reached its safe st
 """
 
 from __future__ import annotations
+
 import asyncio
 import logging
 import time
 from typing import TYPE_CHECKING, Any, Protocol
 
 from vector.runtime.metrics import Metrics
-
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping

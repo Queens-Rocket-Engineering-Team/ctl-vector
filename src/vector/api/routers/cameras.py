@@ -8,7 +8,6 @@ from vector.api.deps import get_runtime
 from vector.api.models import CommandResponse
 from vector.runtime.services import RuntimeServices
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["cameras"])
 

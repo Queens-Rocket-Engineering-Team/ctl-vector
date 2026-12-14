@@ -11,7 +11,6 @@ from vector.qlcp.config_parser import QLCPConfigError, cast_control_state
 from vector.runtime.esp_connection_runtime import ESPDeviceSession, normalize_control_name
 from vector.runtime.services import RuntimeServices
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["devices"])
 

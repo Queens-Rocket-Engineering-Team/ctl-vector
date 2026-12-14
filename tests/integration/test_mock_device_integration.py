@@ -10,6 +10,7 @@ and calls ``asyncio.run(run())``.
 """
 
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import socket
@@ -21,7 +22,6 @@ from vector.runtime.command_tracker import CommandLifecycle, CommandTracker
 from vector.runtime.esp_connection_runtime import ESPConnectionRuntime, ESPDeviceSession
 from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryRuntime
 from vector.state.system_state import SystemState
-
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator

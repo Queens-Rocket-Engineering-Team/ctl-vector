@@ -10,7 +10,6 @@ from starlette.responses import Response
 from vector.api.routers import cameras, devices, kasa, sessions, streams, system, tares
 from vector.runtime.services import RuntimeServices
 
-
 logger = logging.getLogger(__name__)
 
 

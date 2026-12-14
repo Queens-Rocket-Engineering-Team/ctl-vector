@@ -25,7 +25,6 @@ from typing import Any
 
 from vector.qlcp.config_models import SensorConfig
 
-
 try:
     from tests.mock_device import MockSensorDevice, _ColoredFormatter
 except ModuleNotFoundError:

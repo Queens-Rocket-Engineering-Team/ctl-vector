@@ -9,7 +9,6 @@ from vector.daemons.cli_terminal import command_processor
 from vector.runtime.logging import configure_logging
 from vector.runtime.services import build_runtime
 
-
 logger = logging.getLogger(__name__)
 
 

@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from unittest.mock import AsyncMock, MagicMock
 
 from fastapi.testclient import TestClient
@@ -7,7 +8,6 @@ from vector.api.fast_api import app
 from vector.qlcp.config_models import ControlConfig
 from vector.qlcp.enums import ControlState, ControlType
 from vector.runtime.services import RuntimeServices
-
 
 # ---------------------------------------------------------------------------
 # Fake runtime helpers

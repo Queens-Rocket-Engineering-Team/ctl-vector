@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 from typing import TYPE_CHECKING
 
 from kasa import Device, Discover, KasaException
-
 
 if TYPE_CHECKING:
     from vector.runtime.state_stream import StateStream

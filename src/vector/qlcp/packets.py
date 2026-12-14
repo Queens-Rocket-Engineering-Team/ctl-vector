@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, Self
 
@@ -15,7 +16,6 @@ from vector.qlcp.native import (
     get_timestamp_us,
     next_sequence,
 )
-
 
 if TYPE_CHECKING:
     from vector.qlcp.enums import ErrorCode

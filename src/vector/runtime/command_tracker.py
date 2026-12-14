@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import logging
 import time
 from collections import deque
@@ -8,7 +9,6 @@ from typing import TYPE_CHECKING
 
 from vector.qlcp.enums import PacketType
 from vector.runtime.metrics import Metrics
-
 
 logger = logging.getLogger(__name__)
 

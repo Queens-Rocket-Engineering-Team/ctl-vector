@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 import time
 from typing import Any
 
 from vector.qlcp._bindings import ffi as _ffi
 from vector.qlcp._bindings import lib as _lib
-
 
 # Local allocation bounds, not protocol-defined.
 MAX_CONTROLS = 32

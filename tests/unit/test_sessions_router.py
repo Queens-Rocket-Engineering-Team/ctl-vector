@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import io
 import zipfile
 from pathlib import Path
@@ -12,7 +13,6 @@ from vector.api.fast_api import app
 from vector.runtime.recording_paths import RecordingPaths
 from vector.runtime.services import RuntimeServices
 from vector.runtime.session_runtime import SessionConflictError, SessionRuntime
-
 
 SESSION_ID = "2026-08-10_143005_hotfire"
 

@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 import asyncio
 from typing import TYPE_CHECKING
 
 from vector.qlcp.decoding import ServerReceivedPacket, decode_packet_server
 from vector.qlcp.native import HEADER_SIZE, MAGIC_NUM_SIZE, find_magic_num, get_packet_len
-
 
 if TYPE_CHECKING:
     import socket

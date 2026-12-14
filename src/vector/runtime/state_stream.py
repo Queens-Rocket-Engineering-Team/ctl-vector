@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import logging
@@ -8,7 +9,6 @@ import orjson
 from fastapi import WebSocket
 
 from vector.runtime.metrics import Metrics
-
 
 if TYPE_CHECKING:
     from vector.state import SystemState
