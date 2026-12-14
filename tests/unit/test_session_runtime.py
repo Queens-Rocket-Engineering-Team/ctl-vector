@@ -82,7 +82,7 @@ class _FakeCameraRuntime:
         return {camera.address: None for camera in self._cameras}
 
     @staticmethod
-    async def settle_video(video_dir: Path, **_kwargs: object) -> bool:  # noqa: ARG004
+    async def settle_video(video_dir: Path, **_kwargs: object) -> bool:
         return True
 
 
@@ -361,7 +361,7 @@ def test_a_failure_while_stopping_still_returns_the_runtime_to_idle(tmp_path: Pa
 
         original = SessionRuntime._finish
 
-        async def explode(_self: SessionRuntime, _session: _ActiveSession, *, end_reason: str) -> dict[str, Any]:  # noqa: ARG001
+        async def explode(_self: SessionRuntime, _session: _ActiveSession, *, end_reason: str) -> dict[str, Any]:
             raise OSError("disk full")
 
         SessionRuntime._finish = explode  # type: ignore[method-assign, assignment]

@@ -140,7 +140,7 @@ class FlightSim:
     def fix(self) -> tuple[float, float, float]:
         """Return the current (lat, lon, alt) with ~0.5 m of GPS noise."""
         # S311: simulated receiver jitter, not a security context.
-        noise = lambda: (random.random() - 0.5) * 1.0  # noqa: E731, S311
+        noise = lambda: (random.random() - 0.5) * 1.0  # noqa: E731
         north = (self.downrange + noise()) * math.cos(self.AZIMUTH_RAD)
         east = (self.downrange + noise()) * math.sin(self.AZIMUTH_RAD) + self.crosswind
         lat = self.pad_lat + north / 111_320.0
@@ -178,14 +178,14 @@ class ChimeraMockDevice(MockSensorDevice):
         self._epoch = epoch
         self._epoch_fix = self._sim.fix()
         # 8-14 sats: slow wander plus a little jitter (S311: simulated, not security).
-        sats = 11 + 2.0 * math.sin(epoch / 17.0) + random.choice((-1, 0, 0, 1))  # noqa: S311
+        sats = 11 + 2.0 * math.sin(epoch / 17.0) + random.choice((-1, 0, 0, 1))
         self._epoch_sats = max(8, min(14, round(sats)))
         if self._sim.phase != self._last_logged_phase:
             logger.info("Flight phase: %s -> %s (alt %.0f m)", self._last_logged_phase, self._sim.phase, self._sim.alt)
             self._last_logged_phase = self._sim.phase
 
     # sensor_id is part of the overridden signature; this device keys off the name.
-    def _sensor_value(self, sensor_id: int, sensor: SensorConfig, elapsed_s: float) -> float:  # noqa: ARG002
+    def _sensor_value(self, sensor_id: int, sensor: SensorConfig, elapsed_s: float) -> float:
         self._advance_to(elapsed_s)
         lat, lon, alt = self._epoch_fix
         match sensor.name:

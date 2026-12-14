@@ -81,7 +81,7 @@ class TelemetryBatch:
     timestamp_synced: bool
 
 
-def _no_tare(sensor_name: str) -> float:  # noqa: ARG001
+def _no_tare(sensor_name: str) -> float:
     return 0.0
 
 
