@@ -61,12 +61,8 @@ class KasaRuntime:
             return dev
 
         except KasaException:
-            logger.exception("Kasa error controlling device at %s", host)
             self._remove_device(host)
-            raise  # Re-raise to be handled by API layer
-        except Exception:
-            logger.exception("Failed to control Kasa device at %s", host)
-            raise  # Re-raise to be handled by API layer
+            raise
 
     async def _register_discovered_device(self, dev: Device) -> None:
         """Register a discovered Kasa device, updating its info first."""

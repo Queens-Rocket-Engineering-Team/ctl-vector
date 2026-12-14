@@ -87,8 +87,8 @@ class MediaMTXClient:
 
             return _parse_mediamtx_record_flag(data)
         except TimeoutError:
-            logger.error("MediaMTX path config request timed out for %s", path_name)
-        except Exception as e:
-            logger.error("Failed reading MediaMTX path config for %s: %s", path_name, e)
+            logger.exception("MediaMTX path config request timed out for %s", path_name)
+        except Exception:
+            logger.exception("Failed reading MediaMTX path config for %s", path_name)
 
         return None
