@@ -1,6 +1,5 @@
-# SLF001: these tests drive the device's internals (_sensor_value, the parsed
-# config) on purpose — that override hook is the whole contract under test.
-# ruff: noqa: SLF001
+# These tests exercise _sensor_value and the parsed config directly because
+# the override hook is the contract under test.
 
 import math
 

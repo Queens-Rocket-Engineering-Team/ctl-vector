@@ -66,7 +66,7 @@ def find_magic_num(data: bytes) -> int | None:
 
 
 def next_sequence() -> int:
-    global _sequence_counter  # noqa: PLW0603 - Intentional module-level protocol sequence counter.
+    global _sequence_counter  # Intentional module-level protocol sequence counter.
     seq = _sequence_counter
     _sequence_counter = (_sequence_counter + 1) & 0xFF # 8-bit wraparound
     return seq

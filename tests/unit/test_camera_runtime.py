@@ -51,15 +51,15 @@ def test_filename_token_keeps_only_characters_safe_in_a_record_path(hostname: st
 def test_record_path_is_confined_to_the_idle_directory_when_no_session_is_active(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path)
 
-    record_path = runtime._record_path_for(cast("Camera", _FakeCamera("../../etc/cam")))  # noqa: SLF001
+    record_path = runtime._record_path_for(cast("Camera", _FakeCamera("../../etc/cam")))
 
     assert record_path == "/recordings/_unassigned/etc-cam_%path_%Y%m%d_%H%M%S_%f"
 
 
 def test_record_path_is_confined_to_the_session_video_directory(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path)
-    runtime._session_video_dir = PurePosixPath("/recordings/2026-08-10_143005_hotfire/video")  # noqa: SLF001
+    runtime._session_video_dir = PurePosixPath("/recordings/2026-08-10_143005_hotfire/video")
 
-    record_path = runtime._record_path_for(cast("Camera", _FakeCamera("../escape")))  # noqa: SLF001
+    record_path = runtime._record_path_for(cast("Camera", _FakeCamera("../escape")))
 
     assert record_path == "/recordings/2026-08-10_143005_hotfire/video/escape_%path_%Y%m%d_%H%M%S_%f"
