@@ -49,17 +49,6 @@ services:
       # Same tree the server mounts, at the path config.yaml calls mediamtx_container_root.
       - ./recordings:/recordings
 
-  mumble:
-    image: mumblevoip/mumble-server:latest
-    ports:
-      - "64738:64738"
-      - "64738:64738/udp"
-    volumes:
-      - ./murmur.ini:/etc/mumble/murmur.ini
-      - murmur-data:/data
-
-    restart: always
-
   # View-only GUI for engineers at the pad, reachable at :8080. Serves static
   # files only — it issues no commands and the server is unaware of it.
   #
@@ -82,6 +71,3 @@ services:
     # is being run some other way (from source, or on another host). It would
     # then contend for port 8000 with the one actually in use.
     restart: always
-
-volumes:
-  murmur-data:

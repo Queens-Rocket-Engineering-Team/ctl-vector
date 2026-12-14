@@ -1,4 +1,4 @@
-"""Recording sessions: one directory per test holding telemetry, audio and video."""
+"""Recording sessions: one directory per test holding telemetry and video."""
 
 from __future__ import annotations
 import asyncio
@@ -18,7 +18,6 @@ from vector.runtime.session_telemetry import SessionTelemetryWriter, build_colum
 
 
 if TYPE_CHECKING:
-    from vector.runtime.audio_runtime import AudioRuntime
     from vector.runtime.camera_runtime import CameraRuntime
     from vector.runtime.recording_paths import RecordingPaths
     from vector.runtime.session_telemetry import TelemetrySessionPublisher
@@ -30,14 +29,13 @@ logger = logging.getLogger(__name__)
 
 SESSION_METADATA_FILENAME = "session.json"
 TELEMETRY_FILENAME = "telemetry.csv"
-AUDIO_SUBDIR = "audio"
 VIDEO_SUBDIR = "video"
 
 # How often buffered telemetry rows reach the page cache. Bounds what an abrupt exit
 # loses to about a second of data rather than a megabyte of buffer.
 FLUSH_INTERVAL_S = 1.0
 
-# Shutdown must not hang on an unreachable media server or Mumble host.
+# Shutdown must not hang on an unreachable media server
 SHUTDOWN_FINALIZE_TIMEOUT_S = 15.0
 
 SESSION_ID_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}_[a-z0-9][a-z0-9-]{0,63}$")
@@ -83,10 +81,9 @@ class _ActiveSession:
 
 
 class SessionRuntime:
-    """Starts and stops recording across telemetry, audio and every camera at once.
+    """Starts and stops recording across telemetry and every camera at once.
 
-    Only telemetry is mandatory. A camera that fails to arm or a Mumble server that is
-    down is recorded as a failed component and the session continues -- a test with two
+    Only telemetry is mandatory. A camera that fails to arm is recorded as a failed component and the session continues -- a test with two
     of three camera angles is still worth having, and the hardware really does fail
     this way.
     """
@@ -99,7 +96,6 @@ class SessionRuntime:
         system_state: SystemState,
         state_stream: StateStream,
         camera_runtime: CameraRuntime,
-        audio_runtime: AudioRuntime,
         shutdown_timeout_s: float = SHUTDOWN_FINALIZE_TIMEOUT_S,
     ) -> None:
         self._paths = paths
@@ -108,7 +104,6 @@ class SessionRuntime:
         self._system_state = system_state
         self._state_stream = state_stream
         self._camera_runtime = camera_runtime
-        self._audio_runtime = audio_runtime
         self._lock = asyncio.Lock()
         self._phase: SessionPhase = "idle"
         self._session: _ActiveSession | None = None
@@ -225,7 +220,7 @@ class SessionRuntime:
             return
         logger.warning("Server is shutting down with session %s recording; finalizing", self._session.session_id if self._session else "?")
         # A timeout here still leaves the telemetry safe: stop() closes the CSV before it
-        # touches the media server or Mumble, so only their cleanup is abandoned.
+        # touches the media server, so only their cleanup is abandoned.
         with contextlib.suppress(Exception):
             await asyncio.wait_for(self.stop(end_reason="server_shutdown"), timeout=self._shutdown_timeout_s / 2)
 
@@ -346,8 +341,7 @@ class SessionRuntime:
             video_dir = self._paths.to_container(session.directory / VIDEO_SUBDIR)
             camera_task = asyncio.ensure_future(self._camera_runtime.start_session_recording(video_dir))
 
-        audio_task = asyncio.ensure_future(asyncio.to_thread(self._audio_runtime.start, session.directory / AUDIO_SUBDIR))
-        camera_results, audio_result = await asyncio.gather(camera_task, audio_task, return_exceptions=True)
+        (camera_results,) = await asyncio.gather(camera_task, return_exceptions=True)
 
         if isinstance(camera_results, BaseException):
             logger.error("Failed to start camera recording: %s", camera_results)
@@ -355,12 +349,6 @@ class SessionRuntime:
         else:
             for ip, detail in camera_results.items():
                 session.components[f"camera:{ip}"] = ComponentResult("ok" if detail is None else "failed", detail).as_dict()
-
-        if isinstance(audio_result, BaseException):
-            logger.error("Failed to start audio recording: %s", audio_result)
-            session.components["audio"] = ComponentResult("failed", str(audio_result)).as_dict()
-        else:
-            session.components["audio"] = ComponentResult("ok").as_dict()
 
     async def _finish(self, session: _ActiveSession, *, end_reason: str) -> dict[str, Any]:
         if self._flush_task is not None:
@@ -375,9 +363,8 @@ class SessionRuntime:
             logger.exception("Failed to close the telemetry recording")
             session.components["telemetry"] = ComponentResult("failed", str(exc)).as_dict()
 
-        camera_results, audio_result = await asyncio.gather(
+        (camera_results,) = await asyncio.gather(
             self._camera_runtime.stop_session_recording(),
-            asyncio.to_thread(self._audio_runtime.stop),
             return_exceptions=True,
         )
 
@@ -387,11 +374,6 @@ class SessionRuntime:
             for ip, detail in camera_results.items():
                 if detail is not None:
                     session.components[f"camera:{ip}"] = ComponentResult("failed", detail).as_dict()
-
-        # An audio component that never started reports "not recording" here, which its
-        # start status already captures; only record a genuinely new failure.
-        if isinstance(audio_result, BaseException) and session.components.get("audio", {}).get("status") == "ok":
-            session.components["audio"] = ComponentResult("failed", str(audio_result)).as_dict()
 
         video_dir = session.directory / VIDEO_SUBDIR
         if not await self._camera_runtime.settle_video(video_dir):
@@ -460,7 +442,6 @@ class SessionRuntime:
                 }
                 for camera in self._camera_runtime.cameras()
             ],
-            "audio_files": sorted(path.name for path in _files_in(session.directory / AUDIO_SUBDIR)),
             "telemetry": {
                 "file": TELEMETRY_FILENAME,
                 "rows": writer.rows,

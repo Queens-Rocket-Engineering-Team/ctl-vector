@@ -2,8 +2,8 @@
 
 Composes the real ESP/telemetry/state runtimes over loopback and records a session end
 to end, so the CSV columns, the metadata and the archive are all exercised against
-telemetry that actually travelled the protocol path. Cameras and Mumble are faked --
-neither MediaMTX nor a Mumble server is a test dependency.
+telemetry that actually travelled the protocol path. Cameras are faked --
+MediaMTX is not a test dependency.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 
+from tests.mock_device import MockSensorDevice
 from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.esp_connection_runtime import ESPConnectionRuntime
 from vector.runtime.recording_paths import RecordingPaths
@@ -24,7 +25,6 @@ from vector.runtime.session_runtime import SessionRuntime
 from vector.runtime.session_telemetry import TelemetrySessionPublisher
 from vector.runtime.telemetry_ingest import TelemetryRuntime
 from vector.state.system_state import SystemState
-from tests.mock_device import MockSensorDevice
 
 
 if TYPE_CHECKING:
@@ -60,18 +60,6 @@ class _NoCameras:
         return True
 
 
-class _UnreachableAudio:
-    """Mumble is not running, which must degrade the session rather than fail it."""
-
-    @staticmethod
-    def start(_output_dir: Path) -> dict[str, str]:
-        raise ConnectionRefusedError("mumble is not running")
-
-    @staticmethod
-    def stop() -> dict[str, str | None]:
-        raise RuntimeError("not recording")
-
-
 def _free_port(kind: int) -> int:
     probe = socket.socket(socket.AF_INET, kind)
     try:
@@ -97,7 +85,6 @@ async def _harness(root: Path) -> AsyncGenerator[tuple[ESPConnectionRuntime, Sys
         system_state=state,
         state_stream=stream,  # type: ignore[arg-type]
         camera_runtime=_NoCameras(),  # type: ignore[arg-type]
-        audio_runtime=_UnreachableAudio(),  # type: ignore[arg-type]
     )
 
     tasks = [
@@ -176,7 +163,6 @@ def test_session_records_telemetry_metadata_and_a_downloadable_archive(tmp_path:
         # Metadata records what happened, including the component that could not start.
         assert metadata["status"] == "completed"
         assert metadata["components"]["telemetry"]["status"] == "ok"
-        assert metadata["components"]["audio"]["status"] == "failed"
         assert metadata["components"]["cameras"]["status"] == "skipped"
         assert metadata["clock"]["timesync_timebase"] == "server_monotonic"
         assert json.loads((session_dir / "session.json").read_text())["id"] == session_id

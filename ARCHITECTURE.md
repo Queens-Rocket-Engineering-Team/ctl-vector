@@ -51,7 +51,7 @@ Paths below are relative to `src/vector/` unless stated otherwise.
 
 ## Process and state ownership
 
-`python -m vector` enters `server.main()`, loads `PROP_CONFIG` (default `./config.yaml`), and calls `build_runtime()`. That function constructs one `RuntimeServices` object containing the connected services and checks that the recordings directory is writable. FastAPI, the CLI, listeners, and runtime tasks then run on the same asyncio event loop. Blocking audio work and archive generation use threads.
+`python -m vector` enters `server.main()`, loads `PROP_CONFIG` (default `./config.yaml`), and calls `build_runtime()`. That function constructs one `RuntimeServices` object containing the connected services and checks that the recordings directory is writable. FastAPI, the CLI, listeners, and runtime tasks then run on the same asyncio event loop. Archive generation uses threads.
 
 The shared loop is an architectural assumption. For example, recording attaches its CSV writer without an `await`, so telemetry cannot arrive halfway through that operation. QLCP decoding also reuses buffers under this single-thread assumption. Moving work into another thread or process requires revisiting those boundaries.
 
@@ -66,7 +66,7 @@ On shutdown, the server cancels its API and CLI tasks, attempts to finalize the 
 | Device discovery, connection lifetime, commands, and responses | [Control Nodes](docs/NODES.md) |
 | Sensor data, taring, timestamps, and display downsampling | [Telemetry](docs/TELEMETRY.md) |
 | REST, state snapshots/events, WebSockets, and diagnostics | [Client interface](docs/CLIENTS.md) |
-| Recording sessions, cameras, audio, and older integrations | [Recording and media](docs/RECORDING.md) |
+| Recording sessions, cameras, and older integrations | [Recording and media](docs/RECORDING.md) |
 | Shared protocol implementation, native build, and versioning | [QLCP bindings](docs/QLCP.md) |
 | Hardware defaults, node watchdogs, and loss of GUI control | [Safety](docs/SAFETY.md) |
 

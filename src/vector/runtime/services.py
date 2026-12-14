@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from vector.integrations.mediamtx import MediaMTXClient
-from vector.runtime.audio_runtime import AudioRuntime
 from vector.runtime.camera_runtime import CameraRuntime
 from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.discovery import DiscoveryService
@@ -50,7 +49,6 @@ class RuntimeServices:
     telemetry_display_stream: TelemetryDisplayStream
     esp_runtime: ESPConnectionRuntime
     telemetry_runtime: TelemetryRuntime
-    audio_runtime: AudioRuntime
     camera_runtime: CameraRuntime
     kasa_runtime: KasaRuntime
     session_runtime: SessionRuntime
@@ -87,7 +85,6 @@ class RuntimeServices:
         logger.info("Starting log stream daemon...")
         self._tasks["log_stream"] = loop.create_task(self.log_stream.run())
 
-
     async def stop(self) -> None:
         """Cancel and await all runtime daemon tasks, then close device connections."""
         # Before anything else, so a session in progress is finished properly rather
@@ -105,7 +102,6 @@ class RuntimeServices:
 
         # Close all non-daemon runtime resources (device connections, etc.)
         self.esp_runtime.close_all()
-        self.audio_runtime.close()
         await self.camera_runtime.close()
 
         await asyncio.sleep(0)
@@ -144,7 +140,6 @@ def build_runtime(config: ServerConfig) -> RuntimeServices:
     )
     recording_paths = RecordingPaths.from_config(config["services"]["recordings"])
     recording_paths.ensure_root()
-    audio_runtime = AudioRuntime(config["services"]["mumble"])
     mediamtx = MediaMTXClient(config["services"]["mediamtx"])
     camera_runtime = CameraRuntime(
         mediamtx=mediamtx,
@@ -160,7 +155,6 @@ def build_runtime(config: ServerConfig) -> RuntimeServices:
         system_state=system_state,
         state_stream=state_stream,
         camera_runtime=camera_runtime,
-        audio_runtime=audio_runtime,
     )
     return RuntimeServices(
         command_tracker=command_tracker,
@@ -173,7 +167,6 @@ def build_runtime(config: ServerConfig) -> RuntimeServices:
         telemetry_display_stream=telemetry_display_stream,
         esp_runtime=esp_runtime,
         telemetry_runtime=telemetry_runtime,
-        audio_runtime=audio_runtime,
         camera_runtime=camera_runtime,
         kasa_runtime=kasa_runtime,
         session_runtime=session_runtime,

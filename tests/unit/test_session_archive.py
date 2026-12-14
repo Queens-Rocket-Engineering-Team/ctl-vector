@@ -13,11 +13,9 @@ SESSION_ID = "2026-08-10_143005_hotfire"
 def _make_session(tmp_path: Path) -> Path:
     session_dir = tmp_path / SESSION_ID
     (session_dir / "video").mkdir(parents=True)
-    (session_dir / "audio").mkdir()
     (session_dir / "telemetry.csv").write_text("device_timestamp,source\n1.0000,MockDevice\n")
     (session_dir / "session.json").write_text('{"id": "x"}')
     (session_dir / "video" / "Cam1.mp4").write_bytes(b"\x00\x01\x02" * 5000)
-    (session_dir / "audio" / "voice.opus").write_bytes(b"\xff\xfe" * 100)
     return session_dir
 
 
@@ -31,7 +29,6 @@ def test_archive_is_valid_and_rooted_at_the_session_id(tmp_path: Path) -> None:
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         assert archive.testzip() is None
         assert sorted(archive.namelist()) == [
-            f"{SESSION_ID}/audio/voice.opus",
             f"{SESSION_ID}/session.json",
             f"{SESSION_ID}/telemetry.csv",
             f"{SESSION_ID}/video/Cam1.mp4",
@@ -56,7 +53,6 @@ def test_text_is_deflated_and_media_is_stored(tmp_path: Path) -> None:
     assert by_name[f"{SESSION_ID}/telemetry.csv"].compress_type == zipfile.ZIP_DEFLATED
     assert by_name[f"{SESSION_ID}/session.json"].compress_type == zipfile.ZIP_DEFLATED
     assert by_name[f"{SESSION_ID}/video/Cam1.mp4"].compress_type == zipfile.ZIP_STORED
-    assert by_name[f"{SESSION_ID}/audio/voice.opus"].compress_type == zipfile.ZIP_STORED
 
 
 def test_every_entry_carries_a_data_descriptor(tmp_path: Path) -> None:

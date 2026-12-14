@@ -17,8 +17,6 @@ dependencies = [
     "pyyaml>=6.0.3",
     "onvif-zeep-async>=4.0.4",
     "python-kasa>=0.10.2",
-    "opuslib>=3.0.1",
-    "pymumble",
     "tsdownsample>=0.1.5.1",
     "orjson>=3.11.9",
 ]
@@ -49,9 +47,6 @@ cache-keys = [
 [build-system]
 requires = ["hatchling>=1.27.0", "hatch-vcs", "cffi>=2.0.0", "setuptools>=83.0.0"]
 build-backend = "hatchling.build"
-
-[tool.uv.sources]
-pymumble = { git = "https://git.sr.ht/~oopsbagel/pymumble" }
 
 [tool.mypy]
 strict = false
