@@ -125,10 +125,6 @@ class ESPDeviceSession:
     def missed_heartbeat_count(self) -> int:
         return self._missed_heartbeat_acks
 
-    def reset_heartbeat_misses(self) -> None:
-        """Reset the missed heartbeat count to zero."""
-        self._missed_heartbeat_acks = 0
-
     def record_timesync_ack(self, command: CommandRecord | None) -> None:
         """Record that a TIMESYNC ACK was received, updating the last sync time and marking the session as synced."""
         if command is None:
@@ -139,7 +135,7 @@ class ESPDeviceSession:
         """Record that a HEARTBEAT ACK was received, resetting the missed heartbeat count."""
         if command is None:
             return
-        self.reset_heartbeat_misses()
+        self._missed_heartbeat_acks = 0
 
     def control_name_for_id(self, control_id: int | None) -> str | None:
         """Return the control name for a given control ID, or None if not found."""
