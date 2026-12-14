@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 import socket
@@ -11,7 +12,6 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from vector.qlcp.decoding import decode_packet_server
 from vector.qlcp.packets import DataPacket
 from vector.runtime.metrics import Metrics
-
 
 logger = logging.getLogger(__name__)
 

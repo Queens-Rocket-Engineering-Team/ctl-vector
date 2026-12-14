@@ -47,7 +47,7 @@ def _register_fake_camera(runtime: CameraRuntime, ip: str = "10.0.0.1") -> Magic
 def test_camera_require_camera_raises_key_error(tmp_path: Path) -> None:
     runtime = _make_camera_runtime(tmp_path)
 
-    with pytest.raises(KeyError, match="10.0.0.99"):
+    with pytest.raises(KeyError, match=r"10\.0\.0\.99"):
         runtime._require_camera("10.0.0.99")  # type: ignore[attr-defined]
 
 

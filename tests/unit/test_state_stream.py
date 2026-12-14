@@ -212,14 +212,14 @@ def test_overflow_sentinel_unblocks_drain_loop() -> None:
         # A hang here means the sentinel did not unblock the drain loop.
         try:
             await asyncio.wait_for(client_task, timeout=2.0)
-        except TimeoutError:
+        except TimeoutError as exc:
             client_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await client_task
             raise AssertionError(
                 "handle_client hung after overflow — _DRAIN_SHUTDOWN sentinel did not "
                 "unblock the drain loop",
-            )
+            ) from exc
 
     asyncio.run(run())
 

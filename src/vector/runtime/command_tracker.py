@@ -49,7 +49,11 @@ def is_operator_visible(packet_type: PacketType) -> bool:
 
 
 class CommandLifecycle(StrEnum):
-    """Lifecycle state for an outbound command packet. SENT is terminal if ack_expected is False; TIMED_OUT covers timeout, connection failure, and duplicate replacement."""
+    """Lifecycle of an outbound command.
+
+    SENT is terminal when no ACK is expected. TIMED_OUT covers timeouts,
+    connection failures, and replacement by a duplicate command.
+    """
 
     SENT = "sent"
     ACKED = "acked"
