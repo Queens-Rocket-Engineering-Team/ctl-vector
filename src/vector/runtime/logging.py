@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import logging as stdlib_logging
 import os
+import re
 import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from colorama import Fore, Style, just_fix_windows_console
 
-from vector.runtime.log_stream import LogStream, strip_ansi
+from vector.runtime.log_stream import LogStream
 
 LOGGER_NAME = __name__.partition(".")[0]
 LEVEL_COLORS = {
@@ -19,6 +20,11 @@ LEVEL_COLORS = {
     stdlib_logging.CRITICAL: Fore.LIGHTRED_EX,
 }
 TIMESTAMP_COLOR = Fore.LIGHTBLACK_EX
+_ANSI_ESCAPE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+
+
+def _strip_ansi(value: str) -> str:
+    return _ANSI_ESCAPE.sub("", value)
 
 
 _project_logger = stdlib_logging.getLogger(LOGGER_NAME)
@@ -86,7 +92,7 @@ class WebSocketLogHandler(stdlib_logging.Handler):
             self._stream.enqueue(
                 {
                     "level": record.levelname,
-                    "data": strip_ansi(data),
+                    "data": _strip_ansi(data),
                     "timestamp_ws": _timestamp(),
                 },
             )
@@ -112,7 +118,7 @@ def configure_logging(stream: LogStream, *, stdout_level: int | str | None = Non
 
     ws_handler = WebSocketLogHandler(stream)
     ws_handler.setLevel(stdlib_logging.DEBUG)
-    ws_handler.setFormatter(LogFormatter(color=True))
+    ws_handler.setFormatter(LogFormatter(color=False))
 
     logger.addHandler(stdout_handler)
     logger.addHandler(ws_handler)

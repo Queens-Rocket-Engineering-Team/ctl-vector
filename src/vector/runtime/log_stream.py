@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import re
 from queue import Empty, Full, Queue
 from typing import TYPE_CHECKING
 
@@ -15,11 +14,6 @@ if TYPE_CHECKING:
 LOG_STREAM_METRIC_LABEL = "logs"
 MAX_LOG_QUEUE_SIZE = 50000
 PIPELINE_BATCH_SIZE = 256
-ANSI_ESCAPE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
-
-
-def strip_ansi(value: str) -> str:
-    return ANSI_ESCAPE.sub("", value)
 
 
 class LogStream(BoundedWebSocketFanout):
