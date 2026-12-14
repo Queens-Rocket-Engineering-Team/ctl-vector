@@ -22,6 +22,7 @@ StateEvent = dict[str, object]
 @dataclass(slots=True)
 class _KasaState:
     """State projection for a single Kasa device."""
+
     host: str
     alias: str
     model: str
@@ -36,6 +37,7 @@ class _ControlStateRecord:
     `status` is the device's confirmation status for reported records (confirmed/pending/error);
     unset (None) for accepted records, which have no such concept.
     """
+
     state: str | None
     timestamp: float
     status: str | None = None
@@ -69,6 +71,7 @@ class _SessionStateRecord:
 @dataclass(slots=True)
 class _DeviceState:
     """State projection for a single device. Control flows requested -> accepted (CONTROL ACK) -> reported (STATUS)."""
+
     device_name: str
     address: str
     connection_key: str
@@ -336,12 +339,6 @@ class SystemState:
         self._session = None
         return self._make_event("session.stopped", session_id=session_id, stopped_unix=stopped_unix, end_reason=end_reason)
 
-    def record_session_warning(self, warning: str, detail: str | None = None) -> StateEvent | None:
-        """Surface a non-fatal recording problem (a late device, an unsettled video file)."""
-        if self._session is None:
-            return None
-        return self._make_event("session.warning", session_id=self._session.session_id, warning=warning, detail=detail)
-
     def record_command_sent(self, command: CommandRecord) -> StateEvent | None:
         return self._command_event("command.sent", command)
 
@@ -475,7 +472,7 @@ class SystemState:
 
         return {"pending": pending, "recent": recent}
 
-    def _snapshot_command(self,command: CommandRecord) -> dict[str, Any]:
+    def _snapshot_command(self, command: CommandRecord) -> dict[str, Any]:
         return {
             "command_id": command.command_id,
             "connection_key": command.connection_key,
