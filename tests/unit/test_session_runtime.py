@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import json
 from pathlib import Path, PurePosixPath
@@ -14,7 +15,6 @@ from vector.runtime.session_runtime import SessionConflictError, SessionRuntime,
 from vector.runtime.session_telemetry import TelemetrySessionPublisher
 from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryReading
 from vector.state.system_state import SystemState
-
 
 if TYPE_CHECKING:
     from vector.runtime.esp_connection_runtime import ESPDeviceSession

@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends
 from vector.api.deps import get_runtime
 from vector.runtime.services import RuntimeServices
 
-
 router = APIRouter(tags=["system"])
 
 

@@ -1,11 +1,11 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import logging
 import socket
 
 from vector.qlcp.packets import DiscoveryPacket
-
 
 logger = logging.getLogger(__name__)
 

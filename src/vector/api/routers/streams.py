@@ -10,7 +10,6 @@ from vector.runtime.telemetry_display_stream import (
     DownsampleAlgorithm,
 )
 
-
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["streams"])

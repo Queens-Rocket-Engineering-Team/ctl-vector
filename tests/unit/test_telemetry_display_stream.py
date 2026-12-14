@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import time
@@ -22,7 +23,6 @@ from vector.runtime.telemetry_display_stream import (
     default_downsamplers,
 )
 from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryReading
-
 
 # ---------------------------------------------------------------------------
 # Helpers

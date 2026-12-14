@@ -1,9 +1,9 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 from vector.runtime.metrics import Metrics
 from vector.runtime.ws_fanout import BoundedWebSocketFanout
-
 
 if TYPE_CHECKING:
     from vector.runtime.telemetry_ingest import TelemetryBatch

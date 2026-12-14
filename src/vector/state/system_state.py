@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -9,7 +10,6 @@ from vector.runtime.command_tracker import (
     CommandTracker,
     is_operator_visible,
 )
-
 
 if TYPE_CHECKING:
     from vector.qlcp.config_models import ControlConfig, DeviceConfig, SensorConfig

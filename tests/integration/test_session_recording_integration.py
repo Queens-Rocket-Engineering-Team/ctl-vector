@@ -7,6 +7,7 @@ MediaMTX is not a test dependency.
 """
 
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import io
@@ -25,7 +26,6 @@ from vector.runtime.session_runtime import SessionRuntime
 from vector.runtime.session_telemetry import TelemetrySessionPublisher
 from vector.runtime.telemetry_ingest import TelemetryRuntime
 from vector.state.system_state import SystemState
-
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator

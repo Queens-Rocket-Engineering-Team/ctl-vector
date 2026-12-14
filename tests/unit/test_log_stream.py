@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 from collections.abc import Generator
@@ -9,7 +10,6 @@ from fastapi import WebSocket
 
 import vector.runtime.logging as log_config
 from vector.runtime.log_stream import LogStream
-
 
 pytestmark = pytest.mark.real_logging
 

@@ -60,7 +60,6 @@ from vector.qlcp.packets import (
     TimesyncRequestPacket,
 )
 
-
 logger = logging.getLogger("MockDevice")
 
 # Re-run TIMESYNC at least this often to bound clock drift (PROTOCOL_SPECIFICATION 7.7.4).

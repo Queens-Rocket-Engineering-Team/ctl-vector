@@ -11,7 +11,6 @@ from vector.drivers.camera import Camera
 from vector.integrations.mediamtx import MediaMTXClient
 from vector.runtime.recording_paths import RecordingPaths
 
-
 logger = logging.getLogger(__name__)
 
 # Where recordPath points when no session is active. Nothing is ever written there:

@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, cast
 
@@ -6,7 +7,6 @@ import pytest
 
 from vector.runtime.camera_runtime import CameraRuntime, _filename_token
 from vector.runtime.recording_paths import RecordingPaths
-
 
 if TYPE_CHECKING:
     from pathlib import Path

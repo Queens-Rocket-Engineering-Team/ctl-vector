@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 import socket
@@ -30,7 +31,6 @@ from vector.qlcp.packets import (
 )
 from vector.runtime.device_registry import DeviceRegistry
 from vector.runtime.metrics import Metrics
-
 
 logger = logging.getLogger(__name__)
 

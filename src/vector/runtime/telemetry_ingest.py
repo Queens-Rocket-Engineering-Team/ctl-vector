@@ -62,11 +62,7 @@ class TelemetryReading:
 
 @dataclass(slots=True)
 class _SampleBuffer:
-    """Recent raw (pre-tare) values for one device's sensor.
 
-    Raw rather than tared, so re-taring an already-tared sensor computes a fresh absolute
-    offset instead of compounding onto the previous one.
-    """
 
     values: deque[float] = field(default_factory=lambda: deque(maxlen=TARE_SAMPLE_CAPACITY))
     last_updated_monotonic: float = 0.0

@@ -13,7 +13,6 @@ from vector.runtime.telemetry_ingest import (
     TareCaptureError,
 )
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["tares"])
 
