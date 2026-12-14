@@ -83,7 +83,7 @@ class StateStream:
                         break
                     await websocket.send_text(orjson.dumps(message).decode())
             except Exception as exc:
-                logger.debug(f"State WebSocket send error, removing client: {exc!r}")
+                logger.debug("State WebSocket send error, removing client: %r", exc)
 
         async def _receive() -> None:
             # Actively receive to detect client-initiated disconnects promptly.
