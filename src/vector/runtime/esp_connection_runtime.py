@@ -223,8 +223,8 @@ class ESPConnectionRuntime:
 
         try:
             config_dict = orjson.loads(packet.config_json)
-        except Exception as e:
-            logger.error("Invalid CONFIG JSON from %s: %s. Closing connection.", address, e)
+        except Exception:
+            logger.exception("Invalid CONFIG JSON from %s. Closing connection.", address)
             client_socket.close()
             return None
 
@@ -235,8 +235,8 @@ class ESPConnectionRuntime:
                 config_dict,
                 packet,
             )
-        except Exception as e:
-            logger.exception("Failed to register device from %s: %s. Closing connection.", address, e)
+        except Exception:
+            logger.exception("Failed to register device from %s. Closing connection.", address)
             client_socket.close()
             return None
 
@@ -297,7 +297,6 @@ class ESPConnectionRuntime:
             await self.send_tracked_command(new_session, status_request)
             logger.debug("Sent initial STATUS_REQUEST to %s", new_session.name)
         except Exception:
-            logger.exception("Post-registration setup failed for %s. Removing device.", new_session.name)
             self.remove_device(new_session)
             raise
 
@@ -456,7 +455,7 @@ class ESPConnectionRuntime:
         try:
             state = cast_control_state(control.type, control_state)
         except QLCPConfigError:
-            logger.error("Invalid state '%s' for %s control '%s'", control_state, control.type.name, control_name)
+            logger.exception("Invalid state '%s' for %s control '%s'", control_state, control.type.name, control_name)
             return False
 
         return await self._send_or_remove(

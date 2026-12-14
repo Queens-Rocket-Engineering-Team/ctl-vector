@@ -455,7 +455,7 @@ class MockSensorDevice:
                 break
             except Exception as e:
                 if "Resource temporarily unavailable" not in str(e):
-                    logger.error("SSDP error: %s", e)
+                    logger.exception("SSDP error")
                 await asyncio.sleep(0.1)
 
     # ---------------------------------------------------------------------- #
@@ -482,8 +482,8 @@ class MockSensorDevice:
             self.command_task = asyncio.create_task(self.handle_commands())
             self.timesync_task = asyncio.create_task(self.periodic_timesync())
 
-        except Exception as e:
-            logger.error("Connection failed: %s", e)
+        except Exception:
+            logger.exception("Connection failed")
             if self.sock:
                 with contextlib.suppress(Exception):
                     self.sock.close()
@@ -600,15 +600,15 @@ class MockSensorDevice:
 
                     except ValueError:
                         break
-                    except Exception as e:
-                        logger.error("Error decoding packet: %s", e)
+                    except Exception:
+                        logger.exception("Error decoding packet")
                         break
 
         except asyncio.CancelledError:
             logger.info("Command handler cancelled")
             raise
-        except Exception as e:
-            logger.error("Command handler error: %s", e)
+        except Exception:
+            logger.exception("Command handler error")
         finally:
             self.command_task = None
             task = asyncio.current_task()
@@ -628,8 +628,8 @@ class MockSensorDevice:
                     timesync_req = TimesyncRequestPacket.create()
                     await loop.sock_sendall(sock, timesync_req.encode())
                     logger.debug("Sent periodic TIMESYNC_REQ")
-                except Exception as e:
-                    logger.error("Periodic timesync failed: %s", e)
+                except Exception:
+                    logger.exception("Periodic timesync failed")
                     break
         except asyncio.CancelledError:
             raise

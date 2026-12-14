@@ -264,8 +264,8 @@ async def handle_device_command(runtime: RuntimeServices, command: str, args: li
         elif cmd == "STATUS":
             await runtime.esp_runtime.get_status(device)
             logger.info("Requested status from %s", device.name)
-    except Exception as e:
-        logger.error("Error: %s", e)
+    except Exception:
+        logger.exception("Failed to run %s for %s", cmd, device_name)
 
 
 async def process_command(runtime: RuntimeServices, command: str) -> None:
