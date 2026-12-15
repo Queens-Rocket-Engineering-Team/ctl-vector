@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from vector.qlcp.config_models import ControlConfig, SensorConfig
-    from vector.qlcp.decoding import ServerReceivedPacket
     from vector.runtime.command_tracker import CommandRecord, CommandTracker
     from vector.state import SystemState
 
@@ -118,17 +117,13 @@ class ESPDeviceSession:
         return {control.name.upper(): control for control in self.qlcp_config.controls_by_id.values()}
 
     def register_missed_heartbeat(self) -> bool:
-        """Increment the missed heartbeat count and return True if the session has exceeded the miss limit."""
+        """Count a missed heartbeat and return whether the miss limit has been reached."""
         self._missed_heartbeat_acks += 1
         return self._missed_heartbeat_acks >= self.HEARTBEAT_ACK_MISS_LIMIT
 
     @property
     def missed_heartbeat_count(self) -> int:
         return self._missed_heartbeat_acks
-
-    def reset_heartbeat_misses(self) -> None:
-        """Reset the missed heartbeat count to zero."""
-        self._missed_heartbeat_acks = 0
 
     def record_timesync_ack(self, command: CommandRecord | None) -> None:
         """Record that a TIMESYNC ACK was received, updating the last sync time and marking the session as synced."""
@@ -140,7 +135,7 @@ class ESPDeviceSession:
         """Record that a HEARTBEAT ACK was received, resetting the missed heartbeat count."""
         if command is None:
             return
-        self.reset_heartbeat_misses()
+        self._missed_heartbeat_acks = 0
 
     def control_name_for_id(self, control_id: int | None) -> str | None:
         """Return the control name for a given control ID, or None if not found."""
@@ -195,7 +190,7 @@ class ESPConnectionRuntime:
         return self.devices.is_current(session)
 
     def get_device_by_address(self, address: str) -> ESPDeviceSession | None:
-        """Return the registered device session for a given UDP address, or None if not registered."""
+        """Return the session registered at this address, or None if there is none."""
         return self.devices.by_address(address)
 
     async def accept_connection(
@@ -210,7 +205,20 @@ class ESPConnectionRuntime:
         failure.
         """
         driver = ESPDriver(client_socket, address)
-        packet = await self._read_handshake_packet(driver, address)
+
+        packet = None
+
+        # Apply a timeout on reading the config packet to avoid a broken device stalling forever
+        try:
+            async with asyncio.timeout(CONFIG_HANDSHAKE_TIMEOUT_S):
+                packet = await driver.read_packet()
+        except TimeoutError:
+            logger.warning("Device %s sent no CONFIG within %.0fs. Closing connection.", address, CONFIG_HANDSHAKE_TIMEOUT_S)
+        except ESPDriverConnectionClosedError:
+            logger.warning("Device %s disconnected during config.", address)
+        except Exception:
+            logger.exception("Failed to read CONFIG from %s. Closing connection.", address)
+
         if packet is None:
             client_socket.close()
             return None
@@ -239,19 +247,6 @@ class ESPConnectionRuntime:
             logger.exception("Failed to register device from %s. Closing connection.", address)
             client_socket.close()
             return None
-
-    async def _read_handshake_packet(self, driver: ESPDriver, address: str) -> ServerReceivedPacket | None:
-        """Read the first packet of the config handshake, or None on timeout, disconnect, or decode failure."""
-        try:
-            async with asyncio.timeout(CONFIG_HANDSHAKE_TIMEOUT_S):
-                return await driver.read_packet()
-        except TimeoutError:
-            logger.warning("Device %s sent no CONFIG within %.0fs. Closing connection.", address, CONFIG_HANDSHAKE_TIMEOUT_S)
-        except ESPDriverConnectionClosedError:
-            logger.warning("Device %s disconnected during config.", address)
-        except Exception:
-            logger.exception("Failed to read CONFIG from %s. Closing connection.", address)
-        return None
 
     async def register_configured_device(
         self,
@@ -283,7 +278,9 @@ class ESPConnectionRuntime:
         self._emit(self.system_state.register_device(new_session))
 
         # Start the session's monitor and heartbeat tasks.
-        self._start_session_tasks(new_session)
+        loop = asyncio.get_running_loop()
+        new_session.monitor_task = loop.create_task(self._monitor_session(new_session))
+        new_session.heartbeat_task = loop.create_task(self._heartbeat_session(new_session))
 
         logger.info("Device %s registered from %s", new_session.name, address)
 
@@ -301,11 +298,6 @@ class ESPConnectionRuntime:
             raise
 
         return new_session
-
-    def _start_session_tasks(self, session: ESPDeviceSession) -> None:
-        loop = asyncio.get_running_loop()
-        session.monitor_task = loop.create_task(self._monitor_session(session))
-        session.heartbeat_task = loop.create_task(self._heartbeat_session(session))
 
     async def _monitor_session(self, session: ESPDeviceSession) -> None:
         """TCP monitoring loop for one device connection. Reads packets and dispatches them to handlers."""
@@ -394,9 +386,7 @@ class ESPConnectionRuntime:
         t2_us: int,
     ) -> CommandRecord:
         """Send a TIMESYNC_RESP packet in response to a TIMESYNC_REQ packet."""
-        timesync_resp = TimesyncResponsePacket.create(ack_packet=timesync_request,
-            t1_echo_us=timesync_request.header.timestamp_us,
-            t2_us=t2_us)
+        timesync_resp = TimesyncResponsePacket.create(ack_packet=timesync_request, t1_echo_us=timesync_request.header.timestamp_us, t2_us=t2_us)
 
         command = await self.send_tracked_command(session, timesync_resp)
         logger.debug("Sent TIMESYNC_RESP to %s", session.name)
@@ -640,12 +630,13 @@ class ESPConnectionRuntime:
             heartbeat_task.cancel()
             logger.info("Cancelled heartbeat task for %s", session.name)
 
-        self._publish_failed_command_events(
-            self.command_tracker.fail_connection(session.connection_key, reason=reason),
-        )
+        # Mark all outbound commands as timed out
+        pending_commands = self.command_tracker.fail_connection(session.connection_key, reason=reason)
+        for command in pending_commands:
+            self._emit(self.system_state.record_command_timed_out(command))
 
     def _teardown_session(self, session: ESPDeviceSession, *, reason: str) -> None:
-        """Teardown a device session by cleaning it up and removing it from the registry."""
+        """Clean up the session and mark it disconnected. The caller handles registry removal."""
         self.cleanup_device(session, reason=reason)
         self._emit(self.system_state.mark_disconnected(session))
 
@@ -753,16 +744,13 @@ class ESPConnectionRuntime:
         if control_name is None:
             return
 
-        self._emit(self.system_state.record_accepted_control_state(
-            session,
-            command.control_id,
-            command.requested_state,
-        ))
-
-    def _publish_failed_command_events(self, commands: list[CommandRecord]) -> None:
-        """Publish state events for commands that have failed due to connection closure or timeout."""
-        for command in commands:
-            self._emit(self.system_state.record_command_timed_out(command))
+        self._emit(
+            self.system_state.record_accepted_control_state(
+                session,
+                command.control_id,
+                command.requested_state,
+            )
+        )
 
     async def run_tcp_listener(self, *, port: int = TCP_PORT, backlog: int = 5) -> None:
         """Bind the TCP server socket and accept device connections until cancelled."""

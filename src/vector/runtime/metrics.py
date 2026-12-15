@@ -28,7 +28,6 @@ class _LatencySummary:
     max_value: float | None = None
     last: float | None = None
 
-    """Record a new latency observation."""
     def observe(self, value: float) -> None:
         """Record a new latency observation."""
         value = max(0.0, value)
@@ -38,7 +37,6 @@ class _LatencySummary:
         self.max_value = value if self.max_value is None else max(self.max_value, value)
         self.last = value
 
-    """Return a dict summary of the latency observations."""
     def to_dict(self) -> dict[str, float | int]:
         """Return a dict summary of the latency observations."""
         if self.count == 0:
