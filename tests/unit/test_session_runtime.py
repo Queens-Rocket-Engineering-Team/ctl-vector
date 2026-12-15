@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import json
 from pathlib import Path, PurePosixPath
@@ -15,9 +16,9 @@ from vector.runtime.session_telemetry import TelemetrySessionPublisher
 from vector.runtime.telemetry_ingest import TelemetryBatch, TelemetryReading
 from vector.state.system_state import SystemState
 
-
 if TYPE_CHECKING:
     from vector.runtime.esp_connection_runtime import ESPDeviceSession
+    from vector.runtime.session_runtime import _ActiveSession
 
 
 def _register_device(state: SystemState, device_name: str = "MockDevice", address: str = "10.0.0.1") -> None:
@@ -27,7 +28,7 @@ def _register_device(state: SystemState, device_name: str = "MockDevice", addres
             "device_name": device_name,
             "sensors": {"pressure_transducer": {"PT101": {"sensor_index": "PT1", "unit": "PSI"}}},
             "controls": {"valve": {"AV101": {"control_index": "AV1", "type": "BOOL", "default_state": "CLOSED"}}},
-        }
+        },
     )
     session = SimpleNamespace(
         name=config.name,
@@ -81,7 +82,7 @@ class _FakeCameraRuntime:
         return {camera.address: None for camera in self._cameras}
 
     @staticmethod
-    async def settle_video(video_dir: Path, **_kwargs: Any) -> bool:  # noqa: ARG004
+    async def settle_video(video_dir: Path, **_kwargs: object) -> bool:
         return True
 
 
@@ -303,13 +304,13 @@ def test_a_failure_after_the_prologue_does_not_wedge_the_state_machine(tmp_path:
         calls = {"n": 0}
         original = SessionRuntime._write_metadata
 
-        def flaky(self: SessionRuntime, session: Any, *, status: str) -> None:
+        def flaky(self: SessionRuntime, session: _ActiveSession, *, status: str) -> None:
             calls["n"] += 1
             if calls["n"] == 2:  # the rewrite after components start
                 raise OSError("disk full")
             original(self, session, status=status)
 
-        SessionRuntime._write_metadata = flaky  # type: ignore[method-assign, assignment]
+        SessionRuntime._write_metadata = flaky  # type: ignore[method-assign]
         try:
             with pytest.raises(OSError, match="disk full"):
                 await runtime.start("doomed")
@@ -332,7 +333,7 @@ def test_cancelling_start_midway_does_not_wedge_the_state_machine(tmp_path: Path
     async def run() -> None:
         runtime, *_ = _make_runtime(tmp_path, cameras=["10.0.0.5"], cameras_hang_on_stop=False)
 
-        async def slow_components(_self: SessionRuntime, _session: Any) -> None:
+        async def slow_components(_self: SessionRuntime, _session: _ActiveSession) -> None:
             await asyncio.sleep(3600)
 
         original = SessionRuntime._start_components
@@ -360,7 +361,7 @@ def test_a_failure_while_stopping_still_returns_the_runtime_to_idle(tmp_path: Pa
 
         original = SessionRuntime._finish
 
-        async def explode(_self: SessionRuntime, _session: Any, *, end_reason: str) -> dict[str, Any]:  # noqa: ARG001
+        async def explode(_self: SessionRuntime, _session: _ActiveSession, *, end_reason: str) -> dict[str, Any]:
             raise OSError("disk full")
 
         SessionRuntime._finish = explode  # type: ignore[method-assign, assignment]
@@ -413,7 +414,7 @@ def test_finalize_on_shutdown_is_a_no_op_when_idle(tmp_path: Path) -> None:
 def test_finalize_on_shutdown_waits_for_a_start_still_in_flight(tmp_path: Path) -> None:
 
     async def run() -> None:
-        runtime, _state, publisher, _stream, _cameras = _make_runtime(
+        runtime, _state, _publisher, _stream, _cameras = _make_runtime(
             tmp_path,
             cameras=["10.0.0.5"],
             camera_start_delay_s=0.3,

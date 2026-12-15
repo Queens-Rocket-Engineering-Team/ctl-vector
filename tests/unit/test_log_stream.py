@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 from collections.abc import Generator
@@ -9,7 +10,6 @@ from fastapi import WebSocket
 
 import vector.runtime.logging as log_config
 from vector.runtime.log_stream import LogStream
-
 
 pytestmark = pytest.mark.real_logging
 
@@ -31,7 +31,7 @@ class FakeWebSocket:
 
 
 def _as_websocket(websocket: FakeWebSocket) -> WebSocket:
-    return cast(WebSocket, websocket)
+    return cast("WebSocket", websocket)
 
 
 def _reset_logging() -> None:

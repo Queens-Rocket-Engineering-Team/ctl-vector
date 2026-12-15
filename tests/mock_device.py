@@ -26,18 +26,17 @@ import math
 import socket
 import struct
 import time
-from typing import Any
+from typing import Any, ClassVar
 
 import orjson
 
 from vector.qlcp.config_models import SensorConfig
-from vector.qlcp.config_parser import cast_control_state, cast_control_type, parse_config
+from vector.qlcp.config_parser import cast_control_state, parse_config
 from vector.qlcp.decoding import TimesyncResponsePacket, decode_packet_client
 from vector.qlcp.enums import (
     ControlConfirmStatus,
     ControlState,
     ErrorCode,
-    PacketType,
 )
 from vector.qlcp.native import HEADER_SIZE, MAGIC_NUM_SIZE, find_magic_num, get_packet_len, next_sequence
 from vector.qlcp.packets import (
@@ -60,7 +59,6 @@ from vector.qlcp.packets import (
     StreamStopPacket,
     TimesyncRequestPacket,
 )
-
 
 logger = logging.getLogger("MockDevice")
 
@@ -93,7 +91,7 @@ def sensor_signal_center_amplitude(sensor: SensorConfig) -> tuple[float, float]:
     return _SIGNAL_CENTER_BY_UNIT.get(sensor.unit, 0.0), MOCK_SIGNAL_AMPLITUDE
 
 
-def control_state_str(state: ControlState | int | float) -> str:
+def control_state_str(state: ControlState | float) -> str:
     """Render a control state as a string that cast_control_state can parse back."""
     return state.name if isinstance(state, ControlState) else str(state)
 
@@ -227,7 +225,7 @@ class MockSensorDevice:
         server_port: int = 50000,
         server_udp_port: int = 50001,
         config: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         self.server_ip = server_ip
         self.server_port = server_port
         self.server_udp_port = server_udp_port
@@ -716,7 +714,8 @@ class MockSensorDevice:
     def _sensor_value(self, sensor_id: int, sensor: SensorConfig, elapsed_s: float) -> float:
         """Compute the simulated sample for one sensor. Subclasses override this
         to swap the default test sine for a different simulation (e.g. the
-        Chimera GPS flight profile in chimera_mock_device.py)."""
+        Chimera GPS flight profile in chimera_mock_device.py).
+        """
         return sensor_signal_value(sensor, elapsed_s, sensor_id)
 
     async def send_sensor_data(self) -> None:
@@ -840,7 +839,7 @@ class MockSensorDevice:
 class _ColoredFormatter(logging.Formatter):
     """Logging formatter that adds ANSI colour codes by log level."""
 
-    _COLORS = {
+    _COLORS: ClassVar[dict[int, str]] = {
         logging.DEBUG: "\033[96m",
         logging.INFO: "\033[94m",
         logging.WARNING: "\033[93m",
@@ -866,7 +865,7 @@ async def async_main() -> None:
         _ColoredFormatter(
             fmt="%(asctime)s [%(name)s] %(message)s",
             datefmt="%H:%M:%S",
-        )
+        ),
     )
     root = logging.getLogger("MockDevice")
     root.addHandler(handler)

@@ -7,5 +7,4 @@ from vector.drivers.esp import (
     ESPDriverError,
 )
 
-
 __all__ = ["Camera", "ESPDriver", "ESPDriverConnectionClosedError", "ESPDriverError"]

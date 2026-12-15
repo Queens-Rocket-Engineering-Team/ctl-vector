@@ -12,7 +12,6 @@ from vector.runtime.services import RuntimeServices
 from vector.runtime.session_archive import iter_session_zip
 from vector.runtime.session_runtime import SessionConflictError
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["sessions"])
 

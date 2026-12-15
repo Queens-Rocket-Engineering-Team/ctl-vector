@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import socket
@@ -57,7 +58,7 @@ def test_stalled_handshake_does_not_block_other_connections() -> None:
     async def run() -> None:
         port = _free_tcp_port()
         runtime = StallingRuntime()
-        task = asyncio.create_task(ESPConnectionRuntime.run_tcp_listener(cast(ESPConnectionRuntime, runtime), port=port))
+        task = asyncio.create_task(ESPConnectionRuntime.run_tcp_listener(cast("ESPConnectionRuntime", runtime), port=port))
 
         clients: list[socket.socket] = []
         try:
@@ -86,7 +87,7 @@ def test_listener_delegates_accepted_connections_to_runtime() -> None:
     async def run() -> None:
         port = _free_tcp_port()
         runtime = FakeRuntime()
-        task = asyncio.create_task(ESPConnectionRuntime.run_tcp_listener(cast(ESPConnectionRuntime, runtime), port=port))
+        task = asyncio.create_task(ESPConnectionRuntime.run_tcp_listener(cast("ESPConnectionRuntime", runtime), port=port))
 
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:

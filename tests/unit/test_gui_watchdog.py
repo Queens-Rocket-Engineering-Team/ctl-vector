@@ -1,6 +1,6 @@
 from __future__ import annotations
+
 import asyncio
-from typing import Any
 
 import pytest
 
@@ -38,10 +38,10 @@ class FakeESPRuntime:
         self.fail = fail or set()
         self.estopped: list[str] = []
 
-    def get_registered_devices(self) -> dict[str, Any]:
+    def get_registered_devices(self) -> dict[str, FakeSession]:
         return {f"10.0.0.{index}": session for index, session in enumerate(self.sessions)}
 
-    async def emergency_stop(self, session: Any) -> bool:
+    async def emergency_stop(self, session: FakeSession) -> bool:
         self.estopped.append(session.name)
         return session.name not in self.fail
 
@@ -56,7 +56,7 @@ def _watchdog(
     clock: Clock,
     *,
     metrics: Metrics | None = None,
-) -> GUIWatchdog:
+) -> GUIWatchdog[FakeSession]:
     return GUIWatchdog(state_stream=stream, esp_runtime=esp, metrics=metrics, time_fn=clock)
 
 
@@ -249,7 +249,7 @@ def test_trip_is_recorded_in_metrics() -> None:
 
     snapshot = metrics.to_dict()
     assert snapshot["gui_watchdog"] == {"trips_total": 1}
-    events = [event for event in snapshot["recent_events"] if event["kind"] == "gui.watchdog_tripped"]  # type: ignore[union-attr]
+    events = [event for event in snapshot["recent_events"] if event["kind"] == "gui.watchdog_tripped"]
     assert len(events) == 1
     assert events[0]["targeted"] == 1
     assert events[0]["sent"] == 1

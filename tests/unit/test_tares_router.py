@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock
@@ -12,7 +13,6 @@ from vector.runtime.command_tracker import CommandTracker
 from vector.runtime.services import RuntimeServices
 from vector.runtime.telemetry_ingest import TelemetryRuntime
 from vector.state.system_state import SystemState
-
 
 if TYPE_CHECKING:
     from vector.runtime.esp_connection_runtime import ESPDeviceSession

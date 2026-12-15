@@ -4,7 +4,6 @@ from vector.qlcp.config_models import SensorConfig
 from vector.qlcp.config_parser import QLCPConfigError, parse_config
 from vector.qlcp.enums import ControlState, ControlType
 
-
 TEST_CONFIG_VALID_FULL = {
     "device_name": "TEST-DEVICE-1",
     "device_type": "Sensor Monitor",

@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import contextlib
 from typing import Any, cast
@@ -40,7 +41,7 @@ class FakeWebSocket:
 
 
 def _as_websocket(websocket: FakeWebSocket) -> WebSocket:
-    return cast(WebSocket, websocket)
+    return cast("WebSocket", websocket)
 
 
 def _make_batch() -> TelemetryBatch:
@@ -141,7 +142,7 @@ def test_full_queue_does_not_block_and_increments_dropped_batches() -> None:
         runtime.publish_batch(_make_batch())  # fills the queue
         runtime.publish_batch(_make_batch())  # dropped, must not block or raise
 
-        d = cast(dict[str, Any], metrics.to_dict())
+        d = cast("dict[str, Any]", metrics.to_dict())
         dropped = d["telemetry"]["streams"]["dropped_batches_total"]
         assert dropped["telemetry_raw"] == 1
         assert runtime._clients[_as_websocket(websocket)].qsize() == 1
@@ -155,7 +156,7 @@ def test_publish_batch_with_no_clients_is_a_noop() -> None:
 
     runtime.publish_batch(_make_batch())
 
-    d = cast(dict[str, Any], metrics.to_dict())
+    d = cast("dict[str, Any]", metrics.to_dict())
     dropped = d["telemetry"]["streams"]["dropped_batches_total"]
     assert dropped == {}
 

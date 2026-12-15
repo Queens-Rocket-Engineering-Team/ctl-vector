@@ -1,10 +1,9 @@
 from __future__ import annotations
+
 import time
-from typing import Any
 
 from vector.qlcp._bindings import ffi as _ffi
 from vector.qlcp._bindings import lib as _lib
-
 
 # Local allocation bounds, not protocol-defined.
 MAX_CONTROLS = 32
@@ -28,7 +27,7 @@ class QLCPError(Exception):
     """Raised when an error occurs in the QLCP protocol."""
 
 
-def check_qlcp_error(ret: Any, context: str) -> None:
+def check_qlcp_error(ret: int, context: str) -> None:
     """Raise QLCPError when a cffi protocol call returns an error code."""
     if ret == _lib.QLCP_OK:
         return
@@ -67,7 +66,7 @@ def find_magic_num(data: bytes) -> int | None:
 
 
 def next_sequence() -> int:
-    global _sequence_counter  # noqa: PLW0603 - Intentional module-level protocol sequence counter.
+    global _sequence_counter  # Intentional module-level protocol sequence counter.
     seq = _sequence_counter
     _sequence_counter = (_sequence_counter + 1) & 0xFF # 8-bit wraparound
     return seq

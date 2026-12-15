@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 from collections.abc import AsyncGenerator
@@ -11,7 +12,6 @@ from vector.runtime.telemetry_ingest import (
     TARE_SAMPLE_CAPACITY,
     TareCaptureError,
 )
-
 
 if TYPE_CHECKING:
     from vector.runtime.esp_connection_runtime import ESPDeviceSession

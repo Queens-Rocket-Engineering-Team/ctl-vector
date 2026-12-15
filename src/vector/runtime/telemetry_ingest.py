@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 import socket
@@ -11,7 +12,6 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from vector.qlcp.decoding import decode_packet_server
 from vector.qlcp.packets import DataPacket
 from vector.runtime.metrics import Metrics
-
 
 logger = logging.getLogger(__name__)
 
@@ -62,11 +62,7 @@ class TelemetryReading:
 
 @dataclass(slots=True)
 class _SampleBuffer:
-    """Recent raw (pre-tare) values for one device's sensor.
 
-    Raw rather than tared, so re-taring an already-tared sensor computes a fresh absolute
-    offset instead of compounding onto the previous one.
-    """
 
     values: deque[float] = field(default_factory=lambda: deque(maxlen=TARE_SAMPLE_CAPACITY))
     last_updated_monotonic: float = 0.0
@@ -85,7 +81,7 @@ class TelemetryBatch:
     timestamp_synced: bool
 
 
-def _no_tare(sensor_name: str) -> float:  # noqa: ARG001
+def _no_tare(sensor_name: str) -> float:
     return 0.0
 
 

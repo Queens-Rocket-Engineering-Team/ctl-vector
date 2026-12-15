@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import pytest
 
 from vector.config import RECORDINGS_DEFAULTS, load_config
-
 
 if TYPE_CHECKING:
     from pathlib import Path

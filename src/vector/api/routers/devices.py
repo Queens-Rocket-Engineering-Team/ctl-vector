@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Iterable
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -10,7 +10,6 @@ from vector.api.models import CommandResponse
 from vector.qlcp.config_parser import QLCPConfigError, cast_control_state
 from vector.runtime.esp_connection_runtime import ESPDeviceSession, normalize_control_name
 from vector.runtime.services import RuntimeServices
-
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["devices"])
@@ -36,7 +35,7 @@ class ControlCommand(BaseModel):
 
 
 CommandRequest = Annotated[
-    Union[GetSingleCommand, StopCommand, StreamCommand, ControlCommand],
+    GetSingleCommand | StopCommand | StreamCommand | ControlCommand,
     Field(discriminator="command"),
 ]
 

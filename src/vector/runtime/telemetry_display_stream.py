@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import time
 from collections.abc import Callable
@@ -11,7 +12,6 @@ from tsdownsample import EveryNthDownsampler, M4Downsampler
 
 from vector.runtime.metrics import Metrics
 from vector.runtime.ws_fanout import BoundedWebSocketFanout
-
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

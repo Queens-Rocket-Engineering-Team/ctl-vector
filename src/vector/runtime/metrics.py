@@ -1,15 +1,17 @@
 from __future__ import annotations
+
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
-
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from vector.qlcp.enums import ErrorCode, PacketType
 
-def _label(value: Any) -> str:
+
+def _label(value: PacketType | ErrorCode) -> str:
     name = getattr(value, "name", None)
     return str(name if name is not None else value)
 
@@ -74,7 +76,7 @@ class Metrics:
 
         self._telemetry_aggregate: defaultdict[str, float] = defaultdict(float)
         self._telemetry_by_device: defaultdict[str, defaultdict[str, float]] = defaultdict(
-            lambda: defaultdict(float)
+            lambda: defaultdict(float),
         )
         self._telemetry_data_packet_times: deque[float] = deque()
         self._telemetry_data_packet_times_by_device: defaultdict[str, deque[float]] = defaultdict(deque)
@@ -202,7 +204,7 @@ class Metrics:
         """Set the current number of connected WebSocket clients for a given stream."""
         self._ws_clients[stream] = count
 
-    def record_command_acked(self, packet_type: Any, rtt_seconds: float) -> None:
+    def record_command_acked(self, packet_type: PacketType, rtt_seconds: float) -> None:
         """Record that a command was ACKed and its round-trip time."""
         label = _label(packet_type)
         self._command_totals[(label, "acked")] += 1
@@ -210,10 +212,10 @@ class Metrics:
 
     def record_command_nacked(
         self,
-        packet_type: Any,
+        packet_type: PacketType,
         *,
         device: str | None = None,
-        error_code: Any | None = None,
+        error_code: ErrorCode | None = None,
     ) -> None:
         """Record that a command was NACKed, optionally with an error code."""
         label = _label(packet_type)
@@ -227,7 +229,7 @@ class Metrics:
             error_code=_label(error_code) if error_code is not None else None,
         )
 
-    def record_command_timed_out(self, packet_type: Any, *, device: str | None = None) -> None:
+    def record_command_timed_out(self, packet_type: PacketType, *, device: str | None = None) -> None:
         """Record that a command timed out waiting for an ACK or NACK."""
         label = _label(packet_type)
         self._command_totals[(label, "timed_out")] += 1
@@ -235,7 +237,7 @@ class Metrics:
 
     def record_command_connection_failed(
         self,
-        packet_type: Any,
+        packet_type: PacketType,
         *,
         device: str | None = None,
         reason: str | None = None,

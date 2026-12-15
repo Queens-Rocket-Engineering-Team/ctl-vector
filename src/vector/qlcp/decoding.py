@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from typing import Any, cast
 
 from vector.qlcp._bindings import ffi as _ffi
@@ -25,7 +26,6 @@ from vector.qlcp.packets import (
     TimesyncRequestPacket,
     TimesyncResponsePacket,
 )
-
 
 # Reuse buffers for client->server decoding to avoid unncessary allocations on the critical data packet path
 # These are only used in a single thread so it's safe to reuse

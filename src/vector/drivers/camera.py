@@ -31,7 +31,7 @@ class Camera:
     async def connect(self, username: str, password: str) -> None:
         try:
             # Load wsdl files for ONVIF
-            wsdl_path = os.path.join(os.path.dirname(onvif.__file__), 'wsdl/')
+            wsdl_path = os.path.join(os.path.dirname(onvif.__file__), "wsdl/")
 
             self.camera = onvif.ONVIFCamera(self.address, self.port, username, password, wsdl_path)
             await asyncio.wait_for(self.camera.update_xaddrs(), timeout=5)
@@ -64,7 +64,7 @@ class Camera:
 
             # Token (needed for PTZ and media commands)
             self.token = (await self.media.GetProfiles())[0].token
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             if self.camera is not None:
                 await self.camera.close()
             raise Exception("Connection timed out") from e

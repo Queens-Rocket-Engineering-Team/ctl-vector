@@ -43,7 +43,7 @@ RECORDINGS_DEFAULTS: RecordingsConfig = {
 
 def load_config(config_path: str) -> ServerConfig:
     try:
-        with open(config_path, "r") as file:
+        with open(config_path) as file:
             loaded = yaml.safe_load(file.read())
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"Configuration file not found: {config_path}") from exc

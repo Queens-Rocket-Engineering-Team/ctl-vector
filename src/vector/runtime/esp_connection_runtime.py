@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 import socket
@@ -30,7 +31,6 @@ from vector.qlcp.packets import (
 )
 from vector.runtime.device_registry import DeviceRegistry
 from vector.runtime.metrics import Metrics
-
 
 logger = logging.getLogger(__name__)
 
@@ -650,7 +650,7 @@ class ESPConnectionRuntime:
         self._emit(self.system_state.mark_disconnected(session))
 
     def remove_device(self, session: ESPDeviceSession) -> None:
-        """Remove a device session from the registry, clean it up, and emit a state event. If the session is not the current registered session for its address, it will be ignored."""
+        """Clean up the session and remove it from the registry only if it is still current."""
         self._teardown_session(session, reason="connection_cleanup")
         if self.is_current_connection(session):
             self.devices.remove_current(session)
@@ -724,7 +724,7 @@ class ESPConnectionRuntime:
         return packet.packet_type, packet.header.sequence, None, None
 
     def _handle_missed_heartbeat(self, session: ESPDeviceSession, command: CommandRecord) -> bool:
-        """Handle a missed HEARTBEAT ACK for a device session, recording the miss and potentially removing the session if it exceeds the miss limit. Returns True if the session was removed, False otherwise."""
+        """Record a missed HEARTBEAT ACK and return whether the session reached the miss limit."""
         self.metrics.record_heartbeat_miss(session.name)
         at_limit = session.register_missed_heartbeat()
         self._emit(self.system_state.record_command_timed_out(command))
@@ -744,7 +744,7 @@ class ESPConnectionRuntime:
         return True
 
     def _update_control_from_ack(self, session: ESPDeviceSession, command: CommandRecord) -> None:
-        """Update the system state with the control state change from a CONTROL ACK packet, if the command has a valid control ID and requested state. If either is None, log a debug message and return without updating the state."""
+        """Record the acknowledged state if the control can be identified and the requested state is known."""
         if command.control_id is None or command.requested_state is None:
             logger.debug("%s ACK for CONTROL seq=%s", session.name, command.packet_sequence)
             return

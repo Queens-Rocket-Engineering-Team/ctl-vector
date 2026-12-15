@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import orjson
+import pytest
 
 from vector.qlcp.config_parser import parse_config
 from vector.qlcp.enums import ControlConfirmStatus, ControlState, ControlType, ErrorCode, PacketType
@@ -21,7 +22,7 @@ from vector.qlcp.packets import (
 )
 from vector.runtime.command_tracker import CommandLifecycle, CommandTracker
 from vector.runtime.esp_connection_runtime import ESPConnectionRuntime, ESPDeviceSession
-from vector.state.system_state import SystemState
+from vector.state.system_state import StateEvent, SystemState
 
 
 class FakeStateStream:
@@ -148,7 +149,7 @@ def _make_session(
     session.record_heartbeat_ack = record_heartbeat_ack
     session.register_missed_heartbeat = register_missed_heartbeat
     session.close = close
-    return cast(ESPDeviceSession, session)
+    return cast("ESPDeviceSession", session)
 
 
 def test_runtime_registers_valid_device() -> None:
@@ -252,7 +253,7 @@ def test_accept_connection_closes_socket_on_non_config_first_packet() -> None:
     asyncio.run(run())
 
 
-def test_accept_connection_times_out_when_no_config_arrives(monkeypatch: Any) -> None:
+def test_accept_connection_times_out_when_no_config_arrives(monkeypatch: pytest.MonkeyPatch) -> None:
     async def run() -> None:
         monkeypatch.setattr(
             "vector.runtime.esp_connection_runtime.CONFIG_HANDSHAKE_TIMEOUT_S",
@@ -318,7 +319,7 @@ def test_first_missed_heartbeat_event_reports_miss_count() -> None:
     assert removed is False
     event = stream.events[-1]
     assert event["type"] == "heartbeat.updated"
-    heartbeat = cast(dict[str, Any], event["heartbeat"])
+    heartbeat = cast("dict[str, Any]", event["heartbeat"])
     assert heartbeat["consecutive_misses"] == 1
     assert heartbeat["state"] == "missed"
 
@@ -652,10 +653,10 @@ def test_runtime_command_visibility_policy_for_status_request_and_estop() -> Non
     asyncio.run(run())
 
 
-def test_status_packet_with_no_controls_does_not_error(caplog: Any) -> None:
+def test_status_packet_with_no_controls_does_not_error(caplog: pytest.LogCaptureFixture) -> None:
     import logging
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)
@@ -682,7 +683,7 @@ def test_status_packet_with_no_controls_does_not_error(caplog: Any) -> None:
 def test_remove_device_cleanup_before_mark_disconnected() -> None:
     close_called_at: list[str] = []
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)
@@ -691,15 +692,15 @@ def test_remove_device_cleanup_before_mark_disconnected() -> None:
     original_cleanup = runtime.cleanup_device
     original_mark = runtime.system_state.mark_disconnected
 
-    def recording_cleanup(session: Any, *, reason: str = "connection_cleanup") -> None:
+    def recording_cleanup(session: ESPDeviceSession, *, reason: str = "connection_cleanup") -> None:
         close_called_at.append("cleanup")
         original_cleanup(session, reason=reason)
 
-    def recording_mark(session: Any) -> Any:
+    def recording_mark(session: ESPDeviceSession) -> StateEvent | None:
         close_called_at.append("mark_disconnected")
         return original_mark(session)
 
-    runtime.cleanup_device = recording_cleanup  # type: ignore[assignment]
+    runtime.cleanup_device = recording_cleanup  # type: ignore[method-assign]
     runtime.system_state.mark_disconnected = recording_mark  # type: ignore[assignment]
 
     runtime.remove_device(device)
@@ -710,7 +711,7 @@ def test_remove_device_cleanup_before_mark_disconnected() -> None:
 def test_close_all_cleanup_before_mark_disconnected() -> None:
     close_called_at: list[str] = []
 
-    runtime, _tracker, state, stream = _make_runtime()
+    runtime, _tracker, state, _stream = _make_runtime()
     device = _make_session(runtime)
     runtime.devices.register(device)
     state.register_device(device)
@@ -718,15 +719,15 @@ def test_close_all_cleanup_before_mark_disconnected() -> None:
     original_cleanup = runtime.cleanup_device
     original_mark = runtime.system_state.mark_disconnected
 
-    def recording_cleanup(session: Any, *, reason: str = "connection_cleanup") -> None:
+    def recording_cleanup(session: ESPDeviceSession, *, reason: str = "connection_cleanup") -> None:
         close_called_at.append("cleanup")
         original_cleanup(session, reason=reason)
 
-    def recording_mark(session: Any) -> Any:
+    def recording_mark(session: ESPDeviceSession) -> StateEvent | None:
         close_called_at.append("mark_disconnected")
         return original_mark(session)
 
-    runtime.cleanup_device = recording_cleanup  # type: ignore[assignment]
+    runtime.cleanup_device = recording_cleanup  # type: ignore[method-assign]
     runtime.system_state.mark_disconnected = recording_mark  # type: ignore[assignment]
 
     runtime.close_all()

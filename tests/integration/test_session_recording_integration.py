@@ -7,6 +7,7 @@ MediaMTX is not a test dependency.
 """
 
 from __future__ import annotations
+
 import asyncio
 import contextlib
 import io
@@ -14,7 +15,7 @@ import json
 import socket
 import zipfile
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from tests.mock_device import MockSensorDevice
 from vector.runtime.command_tracker import CommandTracker
@@ -26,9 +27,8 @@ from vector.runtime.session_telemetry import TelemetrySessionPublisher
 from vector.runtime.telemetry_ingest import TelemetryRuntime
 from vector.state.system_state import SystemState
 
-
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
+    from collections.abc import AsyncGenerator, Callable
 
 
 class _FakeStateStream:
@@ -56,7 +56,7 @@ class _NoCameras:
         return {}
 
     @staticmethod
-    async def settle_video(_video_dir: Path, **_kwargs: Any) -> bool:
+    async def settle_video(_video_dir: Path, **_kwargs: object) -> bool:
         return True
 
 
@@ -76,7 +76,7 @@ async def _harness(root: Path) -> AsyncGenerator[tuple[ESPConnectionRuntime, Sys
 
     state = SystemState(command_tracker=CommandTracker())
     stream = _FakeStateStream()
-    esp_runtime = ESPConnectionRuntime(command_tracker=CommandTracker(), system_state=state, state_stream=stream)  # type: ignore[arg-type]
+    esp_runtime = ESPConnectionRuntime(command_tracker=CommandTracker(), system_state=state, state_stream=stream)
     publisher = TelemetrySessionPublisher()
     telemetry_runtime = TelemetryRuntime(esp_runtime.get_device_by_address, publisher, tare_for=state.tare_for)
     session_runtime = SessionRuntime(
@@ -104,7 +104,7 @@ async def _harness(root: Path) -> AsyncGenerator[tuple[ESPConnectionRuntime, Sys
                 await task
 
 
-async def _wait_for(condition: Any, *, timeout_s: float = 3.0, tick: float = 0.02) -> bool:
+async def _wait_for(condition: Callable[[], bool], *, timeout_s: float = 3.0, tick: float = 0.02) -> bool:
     deadline = asyncio.get_event_loop().time() + timeout_s
     while asyncio.get_event_loop().time() < deadline:
         if condition():

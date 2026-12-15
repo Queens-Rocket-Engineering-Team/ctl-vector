@@ -5,6 +5,7 @@ expands the public header for CFFI, then compiles the `_qlcp` extension.
 """
 
 from __future__ import annotations
+
 import importlib
 import os
 import shutil
@@ -17,7 +18,6 @@ from typing import Any
 
 import cffi
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
-
 
 ROOT = Path(__file__).resolve().parent
 QLCP_DIR = ROOT / "ctl-qlcp-lib"
@@ -33,7 +33,7 @@ BUILD_TARGETS = {"wheel", "editable"}
 
 def run(args: list[str], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
     try:
-        return subprocess.run(  # noqa: S603
+        return subprocess.run(
             args,
             check=True,
             stdout=subprocess.PIPE if capture else None,

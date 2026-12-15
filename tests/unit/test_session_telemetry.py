@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -144,7 +145,7 @@ def test_control_group_with_punctuation_is_sanitized() -> None:
 
 
 def test_kasa_keys_are_sanitized_and_deduplicated() -> None:
-    keys = kasa_column_keys([_Kasa("10.0.0.5", "Pump A"), _Kasa("10.0.0.6", "Pump-A"), _Kasa("10.0.0.7", "")])  # type: ignore[arg-type]
+    keys = kasa_column_keys([_Kasa("10.0.0.5", "Pump A"), _Kasa("10.0.0.6", "Pump-A"), _Kasa("10.0.0.7", "")])
 
     assert keys == {"10.0.0.5": "Pump_A", "10.0.0.6": "Pump_A_2", "10.0.0.7": "10_0_0_7"}
 

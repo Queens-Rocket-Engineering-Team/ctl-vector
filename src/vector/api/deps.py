@@ -11,4 +11,4 @@ def get_runtime(conn: HTTPConnection) -> RuntimeServices:
     Works for both HTTP routes (Request) and WebSocket routes (WebSocket) since
     both inherit from HTTPConnection.
     """
-    return cast(RuntimeServices, conn.app.state.runtime)
+    return cast("RuntimeServices", conn.app.state.runtime)

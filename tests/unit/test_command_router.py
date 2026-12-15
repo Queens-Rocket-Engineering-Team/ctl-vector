@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from unittest.mock import AsyncMock, MagicMock
 
 from fastapi.testclient import TestClient
@@ -8,7 +9,6 @@ from vector.qlcp.config_models import ControlConfig
 from vector.qlcp.enums import ControlState, ControlType
 from vector.runtime.services import RuntimeServices
 
-
 # ---------------------------------------------------------------------------
 # Fake runtime helpers
 # ---------------------------------------------------------------------------
@@ -16,7 +16,7 @@ from vector.runtime.services import RuntimeServices
 
 def _bool_control(name: str) -> ControlConfig:
     return ControlConfig(
-        id=0, name=name, group="valve", default=ControlState.CLOSED, type=ControlType.BOOL, unit=None
+        id=0, name=name, group="valve", default=ControlState.CLOSED, type=ControlType.BOOL, unit=None,
     )
 
 
