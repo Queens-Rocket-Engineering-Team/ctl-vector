@@ -12,7 +12,7 @@ dependencies = [
     "numpy",
     "fastapi>=0.141.1",
     "uvicorn[standard]>=0.35.0",
-    "aioconsole>=0.8.1",
+    "prompt-toolkit>=3.0.53",
     "aiohttp>=3.14.3",
     "pyyaml>=6.0.3",
     "onvif-zeep-async>=4.0.4",

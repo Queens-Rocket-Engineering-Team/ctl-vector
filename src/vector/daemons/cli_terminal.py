@@ -4,7 +4,7 @@ import logging
 from collections.abc import AsyncGenerator
 from typing import TYPE_CHECKING
 
-import aioconsole
+from prompt_toolkit import PromptSession
 
 from vector.runtime.telemetry_ingest import (
     TARE_DEFAULT_SAMPLES,
@@ -280,9 +280,10 @@ async def process_command(runtime: RuntimeServices, command: str) -> None:
 
 async def cli_reader() -> AsyncGenerator[str, None]:
     """Read commands from CLI input."""
+    session: PromptSession[str] = PromptSession()
     while True:
         try:
-            command = await aioconsole.ainput("QRET> ")
+            command = await session.prompt_async("QRET> ")
             if command.lower() in ["quit", "exit"]:
                 raise KeyboardInterrupt
             yield command.strip()
