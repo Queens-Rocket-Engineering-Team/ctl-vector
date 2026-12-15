@@ -61,9 +61,9 @@ async def _handle_tare_command(runtime: RuntimeServices, args: list) -> None:
             logger.info("No sensors are tared.")
             logger.info("  Try: tare <sensor_name>")
             return
-        logger.info(f"Tared sensors ({len(tares)}):")
+        logger.info("Tared sensors (%d):", len(tares))
         for sensor_name, offset in tares.items():
-            logger.info(f"  {sensor_name} - {offset}")
+            logger.info("  %s - %s", sensor_name, offset)
         return
 
     sensor_name = args[0]
@@ -71,10 +71,10 @@ async def _handle_tare_command(runtime: RuntimeServices, args: list) -> None:
     if len(args) > 1 and args[1].lower() in ("clear", "reset", "off"):
         event = runtime.system_state.clear_tare(sensor_name)
         if event is None:
-            logger.info(f"Sensor '{sensor_name}' is not tared")
+            logger.info("Sensor '%s' is not tared", sensor_name)
             return
         runtime.state_stream.publish(event)
-        logger.info(f"Cleared tare for '{sensor_name}'")
+        logger.info("Cleared tare for '%s'", sensor_name)
         return
 
     samples = TARE_DEFAULT_SAMPLES
@@ -82,24 +82,24 @@ async def _handle_tare_command(runtime: RuntimeServices, args: list) -> None:
         try:
             samples = int(args[1])
         except ValueError:
-            logger.info(f"Invalid sample count: {args[1]!r}. Usage: tare <sensor> [samples|clear]")
+            logger.info("Invalid sample count: %r. Usage: tare <sensor> [samples|clear]", args[1])
             return
         if not 1 <= samples <= TARE_SAMPLE_CAPACITY:
-            logger.info(f"Sample count must be between 1 and {TARE_SAMPLE_CAPACITY}")
+            logger.info("Sample count must be between 1 and %d", TARE_SAMPLE_CAPACITY)
             return
 
     try:
         offset, device_name, count = runtime.telemetry_runtime.capture_tare_offset(sensor_name, samples=samples)
     except TareCaptureError as exc:
-        logger.info(str(exc))
+        logger.info("%s", exc)
         return
 
     runtime.state_stream.publish(runtime.system_state.set_tare(sensor_name, offset))
-    logger.info(f"Tared '{sensor_name}' to {offset} from {count} readings on {device_name}")
+    logger.info("Tared '%s' to %s from %d readings on %s", sensor_name, offset, count, device_name)
 
 
 async def handle_server_command(runtime: RuntimeServices, command: str, args: list) -> None:
-    logger.info(f"Server command received: {command}")
+    logger.info("Server command received: %s", command)
     cmd = command.upper()
     if cmd in ("QUIT", "EXIT"):
         logger.info("Shutting down server...")
@@ -111,7 +111,9 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
     elif cmd in ("AUTODISCOVERY", "AUTOD"):
         if not args:
             logger.info(
-                f"Autodiscovery: enabled={runtime.discovery_service.periodic_enabled}, interval={runtime.discovery_service.periodic_interval_s}s",
+                "Autodiscovery: enabled=%s, interval=%ss",
+                runtime.discovery_service.periodic_enabled,
+                runtime.discovery_service.periodic_interval_s,
             )
             logger.info("Usage: autodiscovery <on|off|interval <seconds>|status>")
             return
@@ -119,7 +121,9 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
         sub = args[0].lower()
         if sub in ("status", "show"):
             logger.info(
-                f"Autodiscovery: enabled={runtime.discovery_service.periodic_enabled}, interval={runtime.discovery_service.periodic_interval_s}s",
+                "Autodiscovery: enabled=%s, interval=%ss",
+                runtime.discovery_service.periodic_enabled,
+                runtime.discovery_service.periodic_interval_s,
             )
         elif sub in ("on", "enable", "enabled", "true"):
             runtime.discovery_service.periodic_enabled = True
@@ -134,7 +138,7 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
             try:
                 interval = float(args[1])
             except ValueError:
-                logger.info(f"Invalid interval: {args[1]!r}. Must be a positive number.")
+                logger.info("Invalid interval: %r. Must be a positive number.", args[1])
                 return
 
             if interval <= 0:
@@ -142,7 +146,7 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
                 return
 
             runtime.discovery_service.periodic_interval_s = interval
-            logger.info(f"Autodiscovery interval set to {interval}s")
+            logger.info("Autodiscovery interval set to %ss", interval)
         else:
             logger.info("Usage: autodiscovery <on|off|interval <seconds>|status>")
     elif cmd == "LIST":
@@ -151,10 +155,10 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
             logger.info("No devices connected.")
             logger.info("  Try: discover")
         else:
-            logger.info(f"Connected devices ({len(devices)}):")
+            logger.info("Connected devices (%d):", len(devices))
             for registered_device in devices.values():
-                logger.info(f"  {registered_device.name} - {registered_device.address}")
-                logger.info(f"    Sensors: {len(registered_device.sensors)}, Controls: {len(registered_device.controls)}")
+                logger.info("  %s - %s", registered_device.name, registered_device.address)
+                logger.info("    Sensors: %d, Controls: %d", len(registered_device.sensors), len(registered_device.controls))
     elif cmd == "REMOVE":
         if not args:
             logger.info("Usage: remove <device_name>")
@@ -162,10 +166,10 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
         devices = runtime.esp_runtime.get_registered_devices()
         device = _find_device(devices, args[0])
         if not device:
-            logger.info(f"Device '{args[0]}' not currently registered. Use \"LIST\" to see devices.")
+            logger.info("Device '%s' not currently registered. Use \"LIST\" to see devices.", args[0])
             return
         runtime.esp_runtime.remove_device(device)
-        logger.info(f"Removed device '{device.name}'")
+        logger.info("Removed device '%s'", device.name)
 
     elif cmd == "INFO":
         if not args:
@@ -174,16 +178,16 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
         devices = runtime.esp_runtime.get_registered_devices()
         device = _find_device(devices, args[0])
         if not device:
-            logger.info(f"Device '{args[0]}' not found")
+            logger.info("Device '%s' not found", args[0])
             return
-        logger.info(f"Device: {device.name}")
-        logger.info(f"  Address: {device.address}")
-        logger.info(f"  Sensors ({len(device.sensors)}):")
+        logger.info("Device: %s", device.name)
+        logger.info("  Address: %s", device.address)
+        logger.info("  Sensors (%d):", len(device.sensors))
         for idx, name in enumerate(device.sensors.keys()):
-            logger.info(f"    [{idx}] {name}")
-        logger.info(f"  Controls ({len(device.controls)}):")
+            logger.info("    [%d] %s", idx, name)
+        logger.info("  Controls (%d):", len(device.controls))
         for idx, name in enumerate(device.controls.keys()):
-            logger.info(f"    [{idx}] {name}")
+            logger.info("    [%d] %s", idx, name)
     elif cmd == "TARE":
         await _handle_tare_command(runtime, args)
     elif cmd == "HELP":
@@ -213,7 +217,7 @@ async def handle_server_command(runtime: RuntimeServices, command: str, args: li
 
 async def handle_device_command(runtime: RuntimeServices, command: str, args: list) -> None:
     if not args:
-        logger.info(f"Usage: {command.lower()} <device_name> [args...]")
+        logger.info("Usage: %s <device_name> [args...]", command.lower())
         return
 
     device_name = args[0]
@@ -221,47 +225,47 @@ async def handle_device_command(runtime: RuntimeServices, command: str, args: li
     device = _find_device(devices, device_name)
 
     if not device:
-        logger.info(f"Device '{device_name}' not found. Use 'list' to see devices.")
+        logger.info("Device '%s' not found. Use 'list' to see devices.", device_name)
         return
 
     cmd = command.upper()
     try:
         if cmd == "GETS":
             await runtime.esp_runtime.get_single(device)
-            logger.info(f"Requested data from {device.name}")
+            logger.info("Requested data from %s", device.name)
         elif cmd == "STREAM":
             if len(args) < 2:
                 logger.info("Usage: stream <device> <frequency_hz>")
                 return
             freq = int(args[1])
             await runtime.esp_runtime.start_streaming(device, freq)
-            logger.info(f"Streaming from {device.name} at {freq} Hz")
+            logger.info("Streaming from %s at %d Hz", device.name, freq)
         elif cmd == "STOP":
             await runtime.esp_runtime.stop_streaming(device)
-            logger.info(f"Stopped streaming from {device.name}")
+            logger.info("Stopped streaming from %s", device.name)
         elif cmd == "CONTROL":
             if len(args) < 3:
                 logger.info("Usage: control <device> <name> <OPEN|CLOSED|value>")
                 return
             await runtime.esp_runtime.set_control(device, args[1], args[2])
-            logger.info(f"Sent {args[2]} to {args[1]} on {device.name}")
+            logger.info("Sent %s to %s on %s", args[2], args[1], device.name)
         elif cmd == "OPEN":
             if len(args) < 2:
                 logger.info("Usage: open <device> <control_name>")
                 return
             await runtime.esp_runtime.set_control(device, args[1], "OPEN")
-            logger.info(f"Opened {args[1]} on {device.name}")
+            logger.info("Opened %s on %s", args[1], device.name)
         elif cmd == "CLOSE":
             if len(args) < 2:
                 logger.info("Usage: close <device> <control_name>")
                 return
             await runtime.esp_runtime.set_control(device, args[1], "CLOSED")
-            logger.info(f"Closed {args[1]} on {device.name}")
+            logger.info("Closed %s on %s", args[1], device.name)
         elif cmd == "STATUS":
             await runtime.esp_runtime.get_status(device)
-            logger.info(f"Requested status from {device.name}")
-    except Exception as e:
-        logger.error(f"Error: {e}")
+            logger.info("Requested status from %s", device.name)
+    except Exception:
+        logger.exception("Failed to run %s for %s", cmd, device_name)
 
 
 async def process_command(runtime: RuntimeServices, command: str) -> None:
@@ -275,7 +279,7 @@ async def process_command(runtime: RuntimeServices, command: str) -> None:
     elif cmd.upper() in DEVICE_COMMANDS:
         await handle_device_command(runtime, cmd, args)
     else:
-        logger.error(f"Unknown command: {cmd}. Available commands: {', '.join(SERVER_COMMANDS + DEVICE_COMMANDS)}")
+        logger.error("Unknown command: %s. Available commands: %s", cmd, ", ".join(SERVER_COMMANDS + DEVICE_COMMANDS))
 
 
 async def cli_reader() -> AsyncGenerator[str, None]:

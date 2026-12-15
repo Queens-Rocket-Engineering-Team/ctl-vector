@@ -78,7 +78,7 @@ class MediaMTXClient:
                 return None
 
             if response.status != 200:
-                logger.error(f"Failed to read MediaMTX path config for {path_name}: status {response.status}")
+                logger.error("Failed to read MediaMTX path config for %s: status %s", path_name, response.status)
                 return None
 
             data = await response.json()
@@ -87,8 +87,8 @@ class MediaMTXClient:
 
             return _parse_mediamtx_record_flag(data)
         except TimeoutError:
-            logger.error(f"MediaMTX path config request timed out for {path_name}")
-        except Exception as e:
-            logger.error(f"Failed reading MediaMTX path config for {path_name}: {e}")
+            logger.exception("MediaMTX path config request timed out for %s", path_name)
+        except Exception:
+            logger.exception("Failed reading MediaMTX path config for %s", path_name)
 
         return None

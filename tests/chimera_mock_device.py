@@ -182,7 +182,7 @@ class ChimeraMockDevice(MockSensorDevice):
         sats = 11 + 2.0 * math.sin(epoch / 17.0) + random.choice((-1, 0, 0, 1))  # noqa: S311
         self._epoch_sats = max(8, min(14, round(sats)))
         if self._sim.phase != self._last_logged_phase:
-            logger.info(f"Flight phase: {self._last_logged_phase} -> {self._sim.phase} (alt {self._sim.alt:.0f} m)")
+            logger.info("Flight phase: %s -> %s (alt %.0f m)", self._last_logged_phase, self._sim.phase, self._sim.alt)
             self._last_logged_phase = self._sim.phase
 
     # sensor_id is part of the overridden signature; this device keys off the name.
