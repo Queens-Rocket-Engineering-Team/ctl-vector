@@ -12,7 +12,7 @@ dependencies = [
     "numpy",
     "fastapi>=0.141.1",
     "uvicorn[standard]>=0.35.0",
-    "aioconsole>=0.8.1",
+    "prompt-toolkit>=3.0.53",
     "aiohttp>=3.14.3",
     "pyyaml>=6.0.3",
     "onvif-zeep-async>=4.0.4",
@@ -29,6 +29,7 @@ dev = [
     "mypy",
     "pytest>=9.0.3",
     "pydantic>=2.11.7",
+    "httpx2>=2.18.1",
 ]
 
 [tool.uv]
